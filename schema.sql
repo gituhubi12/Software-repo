@@ -1,0 +1,4 @@
+-- Starter placeholder only. Review and reconcile with your existing
+-- Supabase schema before running any SQL. Do not run this blindly.
+-- Use the Supabase anon/public key in frontend configuration.
+-- NEVER expose a service_role key in browser code.
