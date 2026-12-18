@@ -668,5 +668,35 @@ document.addEventListener("input",e=>{
     input.setSelectionRange(position,position);
   }
 });
+async function initializeAuth() {
+  if (!supabase) {
+    renderLogin("Supabase is not configured. Please check config.js.");
+    return;
+  }
 
-render();
+  renderAuthLoading();
+
+  const { data, error } = await supabase.auth.getSession();
+
+  if (error) {
+    renderLogin(error.message);
+    return;
+  }
+
+  if (data.session) {
+    authScreen.style.display = "none";
+  } else {
+    authScreen.style.display = "grid";
+    renderLogin();
+  }
+
+  supabase.auth.onAuthStateChange((_event, session) => {
+    if (session) {
+      authScreen.style.display = "none";
+    } else {
+      authScreen.style.display = "grid";
+      renderLogin();
+    }
+  });
+}
+initializeAuth();
