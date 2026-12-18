@@ -151,6 +151,48 @@ authScreen.id = "auth-screen";
 authScreen.className = "auth-screen";
 app.appendChild(authScreen);
 
+function renderAuthLoading() {
+  authScreen.innerHTML = `
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="auth-logo">J</div>
+        <h2>Jays Biryani</h2>
+        <p>RestaurantOS Owner Portal</p>
+      </div>
+      <p style="text-align:center">Checking your login...</p>
+    </div>
+  `;
+}
+
+function renderLogin(errorMessage = "") {
+  authScreen.innerHTML = `
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="auth-logo">J</div>
+        <h2>Jays Biryani</h2>
+        <p>Sign in to your restaurant dashboard</p>
+      </div>
+
+      <form class="auth-form" id="auth-form">
+        <label>
+          Email address
+          <input type="email" id="auth-email" required placeholder="Enter your email">
+        </label>
+
+        <label>
+          Password
+          <input type="password" id="auth-password" required placeholder="Enter your password">
+        </label>
+
+        <p class="auth-error">${safe(errorMessage)}</p>
+
+        <button class="auth-submit" type="submit">Sign In</button>
+      </form>
+
+      <p class="auth-help">Authorized restaurant owners only.</p>
+    </div>
+  `;
+}
 function header(title,subtitle,action=""){
   return `<div class="page-intro">
     <div><h2>${title}</h2><p>${subtitle}</p></div>${action}
