@@ -1,3 +1,4 @@
+
 import "./style.css";
 import { createClient } from "@supabase/supabase-js";
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
@@ -7,296 +8,469 @@ const supabase = SUPABASE_URL && SUPABASE_ANON_KEY
   : null;
 
 const STORE_KEY = "restaurantos-demo-v1";
-const money = n => new Intl.NumberFormat("en-NP", {
-  style: "currency", currency: "NPR", maximumFractionDigits: 0
-}).format(Number(n || 0));
-const safe = value => String(value ?? "").replace(/[&<>"']/g, c =>
-  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])
-);
 
-const biryaniMenu = [
-  {id:"jb1",name:"Jays Chicken Biryani",category:"Signature Biryani",price:380,available:true,emoji:"🍛",desc:"Aromatic basmati rice, tender chicken and house spices"},
-  {id:"jb2",name:"Jays Special Biryani",category:"Signature Biryani",price:480,available:true,emoji:"🍛",desc:"Our signature layered biryani with rich house masala"},
-  {id:"jb3",name:"Mutton Biryani",category:"Signature Biryani",price:520,available:true,emoji:"🍛",desc:"Slow-cooked mutton with fragrant basmati rice"},
-  {id:"jb4",name:"Veg Dum Biryani",category:"Signature Biryani",price:300,available:true,emoji:"🥘",desc:"Seasonal vegetables, herbs and dum-cooked rice"},
-  {id:"jb5",name:"Chicken 65",category:"Starters & Sides",price:260,available:true,emoji:"🍗",desc:"Crispy spicy chicken bites"},
-  {id:"jb6",name:"Chicken Tikka",category:"Starters & Sides",price:320,available:true,emoji:"🍢",desc:"Grilled chicken tikka with house seasoning"},
-  {id:"jb7",name:"Raita",category:"Starters & Sides",price:70,available:true,emoji:"🥣",desc:"Cool yoghurt and cucumber accompaniment"},
-  {id:"jb8",name:"Fresh Salad",category:"Starters & Sides",price:90,available:true,emoji:"🥗",desc:"Fresh seasonal salad"},
-  {id:"jb9",name:"Butter Naan",category:"Extras",price:80,available:true,emoji:"🫓",desc:"Soft naan finished with butter"},
-  {id:"jb10",name:"Extra Basmati Rice",category:"Extras",price:120,available:true,emoji:"🍚",desc:"A serving of fragrant basmati rice"},
-  {id:"jb11",name:"Mango Lassi",category:"Drinks",price:160,available:true,emoji:"🥭",desc:"Chilled mango yoghurt drink"},
-  {id:"jb12",name:"Soft Drink",category:"Drinks",price:80,available:true,emoji:"🥤",desc:"Chilled soft drink"}
+const money = n => new Intl.NumberFormat("en-NP", {
+  style: "currency",
+  currency: "NPR",
+  maximumFractionDigits: 0
+}).format(Number(n || 0));
+
+const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+}[c]));
+
+const defaultMenu = [
+  {id:"b1",name:"Chicken Dum Biryani",category:"Biryani",price:350,emoji:"🍛",available:true,desc:"Fragrant basmati rice with chicken"},
+  {id:"b2",name:"Mutton Biryani",category:"Biryani",price:480,emoji:"🍛",available:true,desc:"Slow-cooked mutton biryani"},
+  {id:"b3",name:"Veg Biryani",category:"Biryani",price:260,emoji:"🥘",available:true,desc:"Aromatic vegetable biryani"},
+  {id:"b4",name:"Chicken Biryani Half",category:"Biryani",price:220,emoji:"🍛",available:true,desc:"Half portion chicken biryani"},
+  {id:"b5",name:"Family Biryani Combo",category:"Combos",price:1100,emoji:"🍱",available:true,desc:"Family sharing biryani combo"},
+  {id:"b6",name:"Chicken 65",category:"Starters",price:280,emoji:"🍗",available:true,desc:"Spicy crispy chicken"},
+  {id:"b7",name:"Chicken Tikka",category:"Starters",price:320,emoji:"🍢",available:true,desc:"Grilled chicken tikka"},
+  {id:"b8",name:"Paneer Tikka",category:"Starters",price:260,emoji:"🧀",available:true,desc:"Grilled paneer"},
+  {id:"b9",name:"Raita",category:"Sides",price:70,emoji:"🥣",available:true,desc:"Fresh yogurt side"},
+  {id:"b10",name:"Gulab Jamun",category:"Desserts",price:120,emoji:"🍮",available:true,desc:"Traditional sweet"},
+  {id:"b11",name:"Mango Lassi",category:"Drinks",price:150,emoji:"🥤",available:true,desc:"Chilled mango yogurt drink"},
+  {id:"b12",name:"Mineral Water",category:"Drinks",price:40,emoji:"💧",available:true,desc:"Bottled drinking water"}
 ];
 
-const freshSeed = {
-  menu: biryaniMenu,
-  tables: Array.from({length:12},(_,i)=>({
-    id:i+1,name:`T${String(i+1).padStart(2,"0")}`,
-    seats:i<4?2:i<9?4:6,status:"Available"
-  })),
-  orders: [],
-  customers: []
-};
+const defaultTables = Array.from({length:12},(_,i)=>({
+  id:i+1,
+  name:`T${String(i+1).padStart(2,"0")}`,
+  seats:i<4?2:i<9?4:6,
+  status:"Available"
+}));
 
-function loadState() {
+function loadState(){
   try {
-    const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
-    const merged = {...freshSeed,...saved};
-    // Replace only the original sample menu; preserve saved orders, tables and customers.
-    if (Array.isArray(merged.menu) && merged.menu.some(x => x.name === "Chicken Momo")) {
-      merged.menu = biryaniMenu;
-    }
-    return merged;
+    const old = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+    const oldMenu = old.menu || [];
+    const isOldSample = oldMenu.some(x =>
+      ["Chicken Momo","Veg Momo","Classic Burger"].includes(x.name)
+    );
+
+    return {
+      menu: !oldMenu.length || isOldSample ? defaultMenu : oldMenu,
+      tables: old.tables || defaultTables,
+      orders: old.orders || [],
+      customers: old.customers || []
+    };
   } catch {
-    return structuredClone(freshSeed);
+    return {
+      menu: defaultMenu,
+      tables: defaultTables,
+      orders: [],
+      customers: []
+    };
   }
 }
-let state = loadState();
-function save() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
 
-const navItems = [
-  ["Overview","⌂"],["POS","▣"],["Orders","☷"],["Kitchen","♨"],
-  ["Tables","▦"],["Menu","☰"],["Customers","♙"],["Inventory","▤"],
-  ["Reports","▥"],["Settings","⚙"]
-];
+let state = loadState();
 let currentPage = "Overview";
 let cart = [];
-let categoryFilter = "All";
-let searchTerm = "";
 let orderType = "Dine in";
 let selectedTable = "";
+let categoryFilter = "All";
+let searchTerm = "";
 let toastTimer;
 
 const app = document.querySelector("#app");
-app.innerHTML = `
-<div class="app-shell">
-  <aside class="sidebar">
-    <div class="brand-lockup">
-      <div class="brand-emblem">J<span>•</span></div>
-      <div><b>JAYS BIRYANI</b><small>RESTAURANTOS</small></div>
-    </div>
-    <div class="restaurant-switch"><span class="live-dot"></span><span>Jays Biryani</span><span class="switch-chevron">⌄</span></div>
-    <div class="nav-caption">RESTAURANT</div>
-    <nav class="navigation">
-      ${navItems.map(([name,icon])=>`
-        <button class="nav-item ${name===currentPage?"active":""}" data-page="${name}">
-          <span class="nav-icon">${icon}</span><span>${name}</span>
-          ${name==="Orders"?'<i class="nav-count" id="nav-order-count">0</i>':""}
-        </button>`).join("")}
-    </nav>
-    <div class="sidebar-bottom">
-      <div class="avatar">J</div>
-      <div class="admin-copy"><b>Restaurant Admin</b><small>Jays Biryani workspace</small></div>
-      <span class="more-dots">•••</span>
-    </div>
-  </aside>
 
-  <main class="main-area">
-    <header class="topbar">
-      <div class="mobile-brand"><span class="brand-emblem small-emblem">J<span>•</span></span><b>JAYS BIRYANI</b></div>
-      <div class="breadcrumb">JAYS BIRYANI <span>/</span> <b id="crumb">OVERVIEW</b></div>
-      <div class="topbar-right">
-        <span class="connection-chip"><i></i>${supabase?"SUPABASE CLIENT SET":"LOCAL DEMO"}</span>
-        <div class="top-admin"><span class="admin-avatar">J</span><span>Admin</span><span>⌄</span></div>
-      </div>
-    </header>
-    <section id="content" class="page-content"></section>
-    <footer class="app-footer"><span>JAYS BIRYANI</span> · RestaurantOS <span class="footer-note">Built for better service.</span></footer>
-  </main>
-</div>
-<div id="toast" class="toast"></div>`;
+const navItems = [
+  ["Overview","⌂"],
+  ["POS","▣"],
+  ["Orders","☷"],
+  ["Kitchen","♨"],
+  ["Tables","▦"],
+  ["Menu","☰"],
+  ["Customers","♙"],
+  ["Inventory","▤"],
+  ["Reports","▥"],
+  ["Settings","⚙"]
+];
 
-const content = document.querySelector("#content");
-const todayLabel = () => new Intl.DateTimeFormat("en", {
-  weekday:"long",month:"long",day:"numeric",year:"numeric"
-}).format(new Date());
+function save(){
+  localStorage.setItem(STORE_KEY, JSON.stringify(state));
+}
 
-function toast(message) {
+function toast(message){
   const el = document.querySelector("#toast");
   el.textContent = message;
   el.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(()=>el.classList.remove("show"),2600);
+  toastTimer = setTimeout(()=>el.classList.remove("show"),2500);
 }
-function go(page) { currentPage=page; render(); }
-function intro(kicker,title,description,action="") {
-  return `<div class="page-intro"><div><div class="section-kicker">${kicker}</div><h1>${title}</h1><p>${description}</p></div>${action}</div>`;
+
+app.innerHTML = `
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">J</div>
+      <div><b>JAYS BIRYANI</b><small>RESTAURANT MANAGEMENT</small></div>
+    </div>
+    <div class="restaurant-switch">
+      <span class="dot"></span>
+      <span>Jays Biryani</span>
+      <span class="chevron">⌄</span>
+    </div>
+    <p class="nav-label">MAIN MENU</p>
+    <nav>
+      ${navItems.map(([name,icon])=>`
+        <button class="nav-item ${name==="Overview"?"active":""}" data-page="${name}">
+          <span>${icon}</span>${name}
+        </button>
+      `).join("")}
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="avatar">J</div>
+      <div><b>Restaurant Admin</b><small>Jays Biryani</small></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <span class="eyebrow">JAYS BIRYANI / <span id="crumb">OVERVIEW</span></span>
+        <h1 id="page-title">Overview</h1>
+      </div>
+      <div class="top-actions">
+        <span class="status"><i></i> ${supabase?"Client configured":"Demo mode"}</span>
+        <span class="user-button">J&nbsp; Admin</span>
+      </div>
+    </header>
+    <section id="content"></section>
+    <footer>Jays Biryani <span>•</span> Restaurant Management System</footer>
+  </main>
+</div>
+<div id="toast" class="toast"></div>
+`;
+
+const content = document.querySelector("#content");
+
+function header(title,subtitle,action=""){
+  return `<div class="page-intro">
+    <div><h2>${title}</h2><p>${subtitle}</p></div>${action}
+  </div>`;
 }
-function stat(label,value,note,icon) {
-  return `<article class="stat-card"><div class="stat-head"><span>${label}</span><i>${icon}</i></div><strong>${value}</strong><small>${note}</small></article>`;
+
+function metric(label,value,sub,icon){
+  return `<article class="metric">
+    <div class="metric-top"><span>${label}</span><i>${icon}</i></div>
+    <strong>${value}</strong><small class="muted">${sub}</small>
+  </article>`;
 }
-function statusPill(status) {
-  return `<span class="status-pill ${safe(status).toLowerCase().replace(/\s/g,"-")}">${safe(status)}</span>`;
-}
-function render() {
-  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===currentPage));
+
+function render(){
+  document.querySelectorAll(".nav-item").forEach(button=>{
+    button.classList.toggle("active",button.dataset.page===currentPage);
+  });
+
+  document.querySelector("#page-title").textContent=currentPage;
   document.querySelector("#crumb").textContent=currentPage.toUpperCase();
-  const count=state.orders.filter(o=>["Placed","Preparing","Ready"].includes(o.status)).length;
-  const navCount=document.querySelector("#nav-order-count");
-  if(navCount) navCount.textContent=count;
-  ({
-    Overview:renderOverview,POS:renderPOS,Orders:renderOrders,Kitchen:renderKitchen,
-    Tables:renderTables,Menu:renderMenu,Customers:renderCustomers,
-    Inventory:renderInventory,Reports:renderReports,Settings:renderSettings
-  }[currentPage] || renderOverview)();
+
+  const pages = {
+    Overview:renderOverview,
+    POS:renderPOS,
+    Orders:renderOrders,
+    Kitchen:renderKitchen,
+    Tables:renderTables,
+    Menu:renderMenu,
+    Customers:renderCustomers,
+    Inventory:renderInventory,
+    Reports:renderReports,
+    Settings:renderSettings
+  };
+
+  (pages[currentPage] || renderOverview)();
 }
 
-function renderOverview() {
-  const today=new Date().toDateString();
-  const todays=state.orders.filter(o=>new Date(o.createdAt).toDateString()===today);
-  const sales=todays.filter(o=>o.status!=="Cancelled").reduce((s,o)=>s+Number(o.total||0),0);
-  const pending=state.orders.filter(o=>["Placed","Preparing"].includes(o.status)).length;
-  const available=state.tables.filter(t=>t.status==="Available").length;
-  const recent=[...state.orders].slice(-5).reverse();
-  const topItems=state.menu.slice(0,4);
-  content.innerHTML=`
-    <div class="hero-welcome">
-      <div><div class="section-kicker">YOUR RESTAURANT AT A GLANCE</div>
-        <h1>Good ${new Date().getHours()<12?"morning":new Date().getHours()<18?"afternoon":"evening"}, team.</h1>
-        <p>Here’s the latest from your Jays Biryani workspace.</p>
+function renderOverview(){
+  const today = new Date().toDateString();
+  const todays = state.orders.filter(o=>new Date(o.createdAt).toDateString()===today);
+  const sales = todays.filter(o=>o.status!=="Cancelled").reduce((s,o)=>s+Number(o.total),0);
+  const pending = state.orders.filter(o=>["Placed","Preparing"].includes(o.status)).length;
+  const available = state.tables.filter(t=>t.status==="Available").length;
+  const recent = [...state.orders].reverse().slice(0,5);
+
+  content.innerHTML = `
+    <div class="welcome">
+      <div>
+        <span class="eyebrow">WELCOME TO YOUR WORKSPACE</span>
+        <h2>Welcome to Jays Biryani 👋</h2>
+        <p>Here's your restaurant activity at a glance.</p>
       </div>
-      <div class="today-card"><span>BUSINESS DATE</span><b>${todayLabel()}</b><small><i></i> Service workspace active</small></div>
+      <span class="date-pill">${new Date().toLocaleDateString("en",{weekday:"short",month:"short",day:"numeric",year:"numeric"})}</span>
     </div>
-    <div class="stats-grid">
-      ${stat("TODAY'S SALES",money(sales),"From today's recorded orders","↗")}
-      ${stat("ORDERS TODAY",todays.length,"Orders created today","▣")}
-      ${stat("ACTIVE ORDERS",pending,"Waiting or being prepared","◷")}
-      ${stat("TABLES AVAILABLE",available,`Out of ${state.tables.length} tables`,"▦")}
+
+    <div class="metrics">
+      ${metric("Today's revenue",money(sales),"Today's completed and active orders","↗")}
+      ${metric("Orders today",todays.length,"Orders created today","▣")}
+      ${metric("Available tables",available,`${state.tables.length} total tables`,"▦")}
+      ${metric("Kitchen queue",pending,"Orders awaiting completion","♨")}
     </div>
-    <div class="dashboard-columns">
-      <article class="surface-card sales-card">
-        <div class="card-heading"><div><span class="section-kicker">PERFORMANCE</span><h2>Today's sales</h2><p>Sales recorded in this browser demo</p></div><span class="gold-tag">TODAY</span></div>
-        <div class="sales-number">${money(sales)}</div>
-        <div class="sales-sub">${todays.length} order${todays.length===1?"":"s"} recorded</div>
-        <div class="bar-chart">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map((d,i)=>`
-          <div class="bar-col"><span style="height:${todays.length?Math.max(10,[34,55,42,70,52,92,66][i]):8}%"></span><small>${d}</small></div>`).join("")}</div>
-        <div class="chart-footnote">Weekly visual guide · connect reporting data in the next integration stage</div>
+
+    <div class="dashboard-grid">
+      <article class="panel">
+        <div class="panel-heading">
+          <div><h3>Restaurant overview</h3><p>Your business at a glance</p></div>
+          <span class="tag">TODAY</span>
+        </div>
+        <div class="welcome-card">
+          <div class="welcome-icon">🍛</div>
+          <div><b>Serving happiness, one biryani at a time.</b>
+          <p>Manage orders, kitchen operations and your menu from one place.</p></div>
+        </div>
+        <div class="quick-stats">
+          <div><span>Total menu items</span><b>${state.menu.length}</b></div>
+          <div><span>Total orders</span><b>${state.orders.length}</b></div>
+          <div><span>Kitchen active</span><b>${pending}</b></div>
+        </div>
       </article>
-      <article class="surface-card actions-card">
-        <div class="card-heading"><div><span class="section-kicker">SHORTCUTS</span><h2>Quick actions</h2><p>Keep service moving</p></div></div>
-        <button class="action-row" data-go="POS"><span class="action-icon">＋</span><span><b>Create new order</b><small>Open the point of sale</small></span><i>↗</i></button>
-        <button class="action-row" data-go="Kitchen"><span class="action-icon">♨</span><span><b>Kitchen queue</b><small>Check active preparation</small></span><i>↗</i></button>
-        <button class="action-row" data-go="Menu"><span class="action-icon">☷</span><span><b>Manage menu</b><small>Update dishes and prices</small></span><i>↗</i></button>
+
+      <article class="panel">
+        <div class="panel-heading"><div><h3>Quick actions</h3><p>Common restaurant tasks</p></div></div>
+        <div class="quick-actions">
+          <button data-go="POS"><span>＋</span><div><b>Create new order</b><small>Start a customer order</small></div><i>→</i></button>
+          <button data-go="Kitchen"><span>♨</span><div><b>Kitchen display</b><small>Manage food preparation</small></div><i>→</i></button>
+          <button data-go="Menu"><span>☰</span><div><b>Manage menu</b><small>Update dishes and prices</small></div><i>→</i></button>
+        </div>
       </article>
     </div>
-    <div class="lower-grid">
-      <article class="surface-card recent-card"><div class="card-heading"><div><span class="section-kicker">SERVICE ACTIVITY</span><h2>Recent orders</h2></div><button class="subtle-link" data-go="Orders">View all →</button></div>
-        ${recent.length?orderTable(recent):`<div class="empty-block"><span>☷</span><b>No orders yet</b><small>Your new POS orders will appear here.</small><button class="btn btn-gold" data-go="POS">Start an order</button></div>`}
-      </article>
-      <article class="surface-card popular-card"><div class="card-heading"><div><span class="section-kicker">MENU SETUP</span><h2>Featured dishes</h2></div><span class="gold-tag">MENU</span></div>
-        ${topItems.map((m,i)=>`<div class="featured-item"><span class="dish-emoji">${m.emoji}</span><span><b>${safe(m.name)}</b><small>${safe(m.category)}</small></span><strong>${money(m.price)}</strong></div>`).join("")}
-        <button class="subtle-link menu-link" data-go="Menu">Manage full menu →</button>
-      </article>
-    </div>
-    <div class="demo-banner"><b>DEMO DATA</b><span>This version still stores practice orders in this browser. Supabase is configured as a client only; cloud order saving and customer checkout are the next engineering stage.</span></div>`;
+
+    <article class="panel recent-panel">
+      <div class="panel-heading">
+        <div><h3>Recent orders</h3><p>Latest restaurant activity</p></div>
+        <button class="text-btn" data-go="Orders">View all →</button>
+      </div>
+      ${recent.length?orderTable(recent):`<div class="empty-inline">No orders yet. Create your first order from POS.</div>`}
+    </article>
+    <div class="demo-note"><b>Development mode</b><span>Orders currently save in this browser. Supabase database operations and customer checkout are the next integration stage.</span></div>
+  `;
 }
 
-function orderTable(orders) {
-  return `<div class="table-scroll"><table><thead><tr><th>ORDER</th><th>ORDER TYPE</th><th>ITEMS</th><th>TOTAL</th><th>STATUS</th><th>TIME</th></tr></thead><tbody>
-  ${orders.map(o=>`<tr><td><b class="order-number">#${o.number}</b></td><td>${safe(o.type)}</td><td>${(o.items||[]).reduce((s,x)=>s+x.qty,0)} items</td><td><b>${money(o.total)}</b></td><td>${statusPill(o.status)}</td><td>${new Date(o.createdAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</td></tr>`).join("")}
-  </tbody></table></div>`;
-}
-
-function renderPOS() {
-  const cats=["All",...new Set(state.menu.map(m=>m.category))];
-  const items=state.menu.filter(m=>m.available&&(categoryFilter==="All"||m.category===categoryFilter)&&m.name.toLowerCase().includes(searchTerm.toLowerCase()));
+function renderPOS(){
+  const categories=["All",...new Set(state.menu.map(m=>m.category))];
+  const items=state.menu.filter(m=>
+    m.available &&
+    (categoryFilter==="All" || m.category===categoryFilter) &&
+    m.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
   const subtotal=cart.reduce((s,x)=>s+x.price*x.qty,0);
+
   content.innerHTML=`
-    ${intro("ORDER MANAGEMENT","Point of sale","Build a dine-in, takeaway or delivery order.",`<span class="gold-tag">${state.menu.length} MENU ITEMS</span>`)}
-    <div class="pos-workspace">
-      <div class="menu-browser surface-card">
-        <div class="menu-browser-head"><div><span class="section-kicker">JAYS BIRYANI MENU</span><h2>What are we serving?</h2></div><span class="live-menu-dot">● AVAILABLE MENU</span></div>
-        <input id="menu-search" class="search-field" placeholder="Search biryani, sides, drinks..." value="${safe(searchTerm)}">
-        <div class="category-filter">${cats.map(c=>`<button class="filter-chip ${categoryFilter===c?"selected":""}" data-category="${safe(c)}">${safe(c)}</button>`).join("")}</div>
-        <div class="pos-product-grid">${items.map(m=>`
-          <button class="pos-product" data-add="${m.id}">
-            <span class="pos-product-emoji">${m.emoji||"🍽️"}</span><span class="product-category">${safe(m.category)}</span>
-            <b>${safe(m.name)}</b><small>${safe(m.desc||"Prepared fresh to order")}</small>
-            <span class="product-bottom"><strong>${money(m.price)}</strong><i>＋</i></span>
-          </button>`).join("")||`<div class="empty-inline">No menu items found.</div>`}</div>
+    ${header("Point of sale","Create dine-in, takeaway and delivery orders.",`<span class="tag">${state.menu.length} MENU ITEMS</span>`)}
+    <div class="pos-layout">
+      <div class="pos-catalog">
+        <div class="pos-tools">
+          <input id="menu-search" class="search-input" placeholder="Search biryani, starters and drinks..." value="${safe(searchTerm)}">
+          <div class="category-tabs">
+            ${categories.map(c=>`<button class="category-tab ${categoryFilter===c?"selected":""}" data-category="${safe(c)}">${safe(c)}</button>`).join("")}
+          </div>
+        </div>
+        <div class="product-grid">
+          ${items.map(m=>`
+            <button class="product-card" data-add="${safe(m.id)}">
+              <span class="food-emoji">${m.emoji||"🍽️"}</span>
+              <b>${safe(m.name)}</b>
+              <small>${safe(m.desc||m.category)}</small>
+              <strong>${money(m.price)}</strong>
+              <span class="add-indicator">＋ Add to order</span>
+            </button>
+          `).join("") || `<div class="empty-inline">No dishes found.</div>`}
+        </div>
       </div>
-      <aside class="checkout-card surface-card">
-        <div class="checkout-heading"><div><span class="section-kicker">CURRENT TICKET</span><h2>New order</h2></div><button class="subtle-link" id="clear-cart">Clear</button></div>
-        <div class="order-type-tabs">${["Dine in","Takeaway","Delivery"].map(t=>`<button class="${orderType===t?"selected":""}" data-type="${t}">${t}</button>`).join("")}</div>
-        ${orderType==="Dine in"?`<label class="field-label">TABLE<select id="table-select" class="input-field"><option value="">Select table</option>${state.tables.filter(t=>t.status==="Available"||t.name===selectedTable).map(t=>`<option value="${t.name}" ${selectedTable===t.name?"selected":""}>${t.name} · ${t.seats} seats</option>`).join("")}</select></label>`:`<label class="field-label">CUSTOMER NAME<input id="customer-name" class="input-field" placeholder="Enter customer name"></label>`}
-        <div class="cart-list">${cart.length?cart.map(x=>`<div class="cart-line"><div><b>${safe(x.name)}</b><small>${money(x.price)} each</small><div class="quantity-stepper"><button data-qty="${x.id}" data-delta="-1">−</button><b>${x.qty}</b><button data-qty="${x.id}" data-delta="1">＋</button></div></div><strong>${money(x.price*x.qty)}</strong></div>`).join(""):`<div class="cart-empty"><span>🍛</span><b>Your ticket is empty</b><small>Select dishes to start this order.</small></div>`}</div>
-        <div class="checkout-total"><div><span>Subtotal</span><b>${money(subtotal)}</b></div><div><span>Tax</span><b>${money(0)}</b></div><div class="total-line"><span>TOTAL DUE</span><strong>${money(subtotal)}</strong></div></div>
-        <button id="place-order" class="btn btn-gold checkout-button" ${cart.length?"":"disabled"}>Place order <span>${money(subtotal)}</span></button>
-        <small class="checkout-disclaimer">Practice checkout · no payment is collected</small>
+
+      <aside class="cart-panel">
+        <div class="cart-title"><div><h3>Current order</h3><small>${cart.reduce((s,x)=>s+x.qty,0)} items</small></div><button class="text-btn" id="clear-cart">Clear</button></div>
+
+        <div class="order-types">
+          ${["Dine in","Takeaway","Delivery"].map(t=>`<button class="type-btn ${orderType===t?"selected":""}" data-type="${t}">${t}</button>`).join("")}
+        </div>
+
+        ${orderType==="Dine in"?`
+          <label class="field-label">Select table
+            <select id="table-select" class="field-input">
+              <option value="">Choose a table</option>
+              ${state.tables.filter(t=>t.status==="Available"||t.name===selectedTable).map(t=>`<option value="${t.name}" ${selectedTable===t.name?"selected":""}>${t.name} · ${t.seats} seats</option>`).join("")}
+            </select>
+          </label>
+        `:`
+          <label class="field-label">Customer name
+            <input id="customer-name" class="field-input" placeholder="Customer name">
+          </label>
+          ${orderType==="Delivery"?`<label class="field-label">Delivery address<input id="delivery-address" class="field-input" placeholder="Customer address"></label>`:""}
+        `}
+
+        <div class="cart-items">
+          ${cart.length?cart.map(x=>`
+            <div class="cart-row">
+              <div><b>${safe(x.name)}</b><small>${money(x.price)} each</small></div>
+              <div class="qty-control">
+                <button data-qty="${safe(x.id)}" data-delta="-1">−</button>
+                <b>${x.qty}</b>
+                <button data-qty="${safe(x.id)}" data-delta="1">＋</button>
+              </div>
+              <strong>${money(x.price*x.qty)}</strong>
+            </div>
+          `).join(""):`<div class="cart-empty"><span>🍛</span><b>Your order is empty</b><small>Add a dish to begin.</small></div>`}
+        </div>
+
+        <div class="cart-totals">
+          <div><span>Subtotal</span><b>${money(subtotal)}</b></div>
+          <div><span>Tax</span><b>${money(0)}</b></div>
+          <div class="grand-total"><span>Total</span><strong>${money(subtotal)}</strong></div>
+        </div>
+        <button id="place-order" class="btn btn-primary checkout-btn" ${cart.length?"":"disabled"}>Place order · ${money(subtotal)}</button>
+        <small class="cart-footnote">Practice checkout · no payment collected</small>
       </aside>
-    </div>`;
+    </div>
+  `;
 }
 
-function renderOrders() {
+function orderTable(orders){
+  return `<div class="table-wrap"><table>
+    <thead><tr><th>ORDER</th><th>TYPE</th><th>ITEMS</th><th>TOTAL</th><th>STATUS</th><th>TIME</th></tr></thead>
+    <tbody>${orders.map(o=>`
+      <tr>
+        <td><b>#${o.number}</b></td>
+        <td>${safe(o.type)}</td>
+        <td>${o.items.reduce((s,x)=>s+x.qty,0)} items</td>
+        <td><b>${money(o.total)}</b></td>
+        <td><span class="status-pill ${String(o.status).toLowerCase()}">${safe(o.status)}</span></td>
+        <td>${new Date(o.createdAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</td>
+      </tr>
+    `).join("")}</tbody>
+  </table></div>`;
+}
+
+function renderOrders(){
   const orders=[...state.orders].reverse();
-  content.innerHTML=`${intro("SERVICE MANAGEMENT","Orders","Review incoming orders and follow their progress.",`<button class="btn btn-gold" data-go="POS">＋ New order</button>`)}
-  <div class="list-toolbar"><span>${orders.length} total orders</span><span>Browser demo order history</span></div>
-  ${orders.length?orderTable(orders):`<div class="surface-card empty-block large-empty"><span>☷</span><b>No orders received</b><small>Create an order in POS to see it here.</small><button class="btn btn-gold" data-go="POS">Create first order</button></div>`}`;
+  content.innerHTML=`
+    ${header("Orders","Track customer orders and their progress.",`<button class="btn btn-primary" data-go="POS">＋ New order</button>`)}
+    <div class="filter-row"><span class="tag">${orders.length} TOTAL ORDERS</span></div>
+    ${orders.length?orderTable(orders):`<div class="empty-state"><span>☷</span><h3>No orders yet</h3><p>Your new orders will appear here.</p><button class="btn btn-primary" data-go="POS">Create an order</button></div>`}
+  `;
 }
 
-function renderKitchen() {
+function renderKitchen(){
   const active=state.orders.filter(o=>["Placed","Preparing","Ready"].includes(o.status));
-  content.innerHTML=`${intro("BACK OF HOUSE","Kitchen display","A clear view of tickets moving through preparation.",`<span class="gold-tag">${active.length} ACTIVE TICKETS</span>`)}
-  <div class="kitchen-board">${["Placed","Preparing","Ready"].map(status=>{
-    const list=active.filter(o=>o.status===status);
-    return `<section class="kitchen-lane"><div class="lane-heading"><h2>${status}</h2><span>${list.length}</span></div>
-      ${list.map(o=>`<article class="kitchen-ticket"><div class="ticket-top"><b>#${o.number}</b><small>${new Date(o.createdAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</small></div><div class="ticket-kind">${safe(o.type)} ${o.table?`· ${safe(o.table)}`:""}</div>
-      ${(o.items||[]).map(i=>`<div class="ticket-dish"><b>${i.qty}×</b> ${safe(i.name)}</div>`).join("")}
-      <button class="btn ${status==="Ready"?"btn-outline":"btn-gold"} ticket-button" data-status="${o.id}" data-next="${status==="Placed"?"Preparing":status==="Preparing"?"Ready":"Completed"}">${status==="Placed"?"Start preparation":status==="Preparing"?"Mark order ready":"Complete order"}</button></article>`).join("")||`<div class="lane-empty">No ${status.toLowerCase()} tickets</div>`}
-    </section>`;
-  }).join("")}</div>`;
+  content.innerHTML=`
+    ${header("Kitchen display","Track incoming orders and food preparation.",`<span class="tag">${active.length} ACTIVE TICKETS</span>`)}
+    <div class="kitchen-board">
+      ${["Placed","Preparing","Ready"].map(status=>{
+        const list=active.filter(o=>o.status===status);
+        return `<section class="kitchen-column">
+          <div class="kitchen-column-head"><h3>${status}</h3><span>${list.length}</span></div>
+          ${list.map(o=>`
+            <article class="ticket">
+              <div class="ticket-head"><b>#${o.number}</b><small>${new Date(o.createdAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</small></div>
+              <div class="ticket-meta">${safe(o.type)} ${o.table?"· "+safe(o.table):""}</div>
+              ${o.items.map(i=>`<div class="ticket-item"><b>${i.qty} ×</b> ${safe(i.name)}</div>`).join("")}
+              <button class="btn btn-primary ticket-action" data-status="${safe(o.id)}" data-next="${status==="Placed"?"Preparing":status==="Preparing"?"Ready":"Completed"}">${status==="Placed"?"Start preparing":status==="Preparing"?"Mark ready":"Complete order"}</button>
+            </article>
+          `).join("") || `<div class="column-empty">No ${status.toLowerCase()} orders</div>`}
+        </section>`;
+      }).join("")}
+    </div>
+  `;
 }
 
-function renderTables() {
-  content.innerHTML=`${intro("FLOOR MANAGEMENT","Tables","Monitor seating and table availability.",`<span class="gold-tag">${state.tables.length} TABLES</span>`)}
-  <div class="table-legend"><span>● Available</span><span>● Occupied</span></div>
-  <div class="floor-plan">${state.tables.map(t=>`<article class="floor-table ${t.status.toLowerCase()}"><div class="table-graphic">▦</div><b>${t.name}</b><small>${t.seats} seats</small>${statusPill(t.status)}<button class="subtle-link" data-${t.status==="Occupied"?"free":"seat"}-table="${t.id}">${t.status==="Occupied"?"Mark available":"Mark occupied"}</button></article>`).join("")}</div>`;
+function renderTables(){
+  content.innerHTML=`
+    ${header("Table management","Monitor restaurant seating and availability.",`<span class="tag">${state.tables.length} TABLES</span>`)}
+    <div class="floor-grid">
+      ${state.tables.map(t=>`
+        <article class="floor-table ${t.status.toLowerCase()}">
+          <div class="table-symbol">▦</div>
+          <b>${safe(t.name)}</b>
+          <small>${t.seats} seats</small>
+          <span class="status-pill ${t.status.toLowerCase()}">${t.status}</span>
+          <button class="text-btn" data-table-toggle="${t.id}">${t.status==="Available"?"Mark occupied":"Free table"}</button>
+        </article>
+      `).join("")}
+    </div>
+  `;
 }
 
-function renderMenu() {
-  content.innerHTML=`${intro("FOOD & BEVERAGE","Menu management","Manage the dishes, categories and prices on your menu.",`<button class="btn btn-gold" id="add-menu">＋ Add menu item</button>`)}
-  <div class="list-toolbar"><span>${state.menu.length} menu items</span><span>Changes are saved in this browser</span></div>
-  <div class="surface-card table-card"><div class="table-scroll"><table><thead><tr><th>DISH</th><th>CATEGORY</th><th>PRICE</th><th>AVAILABILITY</th><th>ACTION</th></tr></thead><tbody>
-  ${state.menu.map(m=>`<tr><td><span class="dish-cell"><i>${m.emoji||"🍽️"}</i><b>${safe(m.name)}</b></span></td><td>${safe(m.category)}</td><td><b>${money(m.price)}</b></td><td>${statusPill(m.available?"Available":"Unavailable")}</td><td><button class="subtle-link" data-toggle-menu="${m.id}">${m.available?"Disable":"Enable"}</button></td></tr>`).join("")}
-  </tbody></table></div></div>`;
+function renderMenu(){
+  content.innerHTML=`
+    ${header("Menu management","Manage Jays Biryani dishes and prices.",`<button class="btn btn-primary" id="add-menu">＋ Add dish</button>`)}
+    <div class="filter-row"><span class="tag">${state.menu.length} MENU ITEMS</span><span>Sample prices — edit to match your actual menu.</span></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>DISH</th><th>CATEGORY</th><th>PRICE</th><th>STATUS</th><th>ACTION</th></tr></thead>
+      <tbody>${state.menu.map(m=>`
+        <tr>
+          <td><span class="menu-name"><span>${m.emoji||"🍽️"}</span><b>${safe(m.name)}</b></span></td>
+          <td>${safe(m.category)}</td>
+          <td>${money(m.price)}</td>
+          <td><span class="status-pill ${m.available?"available":"cancelled"}">${m.available?"Available":"Unavailable"}</span></td>
+          <td><button class="text-btn" data-toggle-menu="${safe(m.id)}">${m.available?"Disable":"Enable"}</button></td>
+        </tr>
+      `).join("")}</tbody>
+    </table></div>
+  `;
 }
 
-function renderCustomers() {
-  const customers=state.customers||[];
-  content.innerHTML=`${intro("GUEST RELATIONSHIPS","Customers","A place for guest profiles and repeat-visit information.")}
-  <div class="surface-card empty-block large-empty"><span>♙</span><b>${customers.length?`${customers.length} customer profiles`:"Customer profiles are not connected yet"}</b><small>We'll add secure customer capture when online ordering and database integration are built.</small><span class="gold-tag">NEXT INTEGRATION STAGE</span></div>`;
+function renderCustomers(){
+  const customers=[...new Set(state.orders.map(o=>o.customer).filter(Boolean))];
+  content.innerHTML=`
+    ${header("Customers","Customers recorded through practice orders.")}
+    <div class="metrics">${metric("Customer names",customers.length,"Unique names in this browser","♙")}${metric("Total orders",state.orders.length,"All recorded orders","▣")}</div>
+    <div class="panel recent-panel"><h3>Customer list</h3>
+      ${customers.length?customers.map(name=>`<div class="report-line"><span>${safe(name)}</span><b>${state.orders.filter(o=>o.customer===name).length} orders</b></div>`).join(""):`<div class="empty-inline">Customer names will appear here when entered at checkout.</div>`}
+    </div>
+  `;
 }
-function renderInventory() {
-  content.innerHTML=`${intro("STOCK CONTROL","Inventory","Prepare to track ingredients, suppliers and stock usage.")}
-  <div class="inventory-preview">${[["🍚","Basmati rice","Ingredient tracking"],["🍗","Chicken","Recipe usage"],["🌶️","Spices & masala","Stock levels"],["🥤","Beverages","Supplier records"]].map(x=>`<article class="surface-card inventory-tile"><span>${x[0]}</span><b>${x[1]}</b><small>${x[2]}</small><em>Not configured</em></article>`).join("")}</div>
-  <div class="demo-banner"><b>PLANNED MODULE</b><span>Inventory quantities and purchase records are not active yet. We'll build them with a proper database model rather than fake stock figures.</span></div>`;
+
+function renderInventory(){
+  content.innerHTML=`
+    ${header("Inventory","Your ingredient and stock management workspace.")}
+    <div class="empty-state"><span>▤</span><h3>Inventory development stage</h3><p>Next we'll build ingredient stock, supplier records, purchase entries and low-stock alerts.</p><span class="tag">COMING NEXT</span></div>
+  `;
 }
-function renderReports() {
-  const total=state.orders.filter(o=>o.status!=="Cancelled").reduce((s,o)=>s+Number(o.total||0),0);
-  const avg=state.orders.length?total/state.orders.length:0;
-  content.innerHTML=`${intro("BUSINESS INSIGHTS","Reports","A basic summary of recorded demo orders.")}
-  <div class="stats-grid">${stat("TOTAL ORDERS",state.orders.length,"All recorded orders","▣")}${stat("ORDER VALUE",money(total),"Excludes cancelled orders","↗")}${stat("AVERAGE ORDER",money(avg),"Across recorded orders","◷")}${stat("MENU ITEMS",state.menu.length,"Current menu setup","☰")}</div>
-  <article class="surface-card report-card"><span class="section-kicker">ORDER BREAKDOWN</span><h2>Order status summary</h2>
-  ${["Placed","Preparing","Ready","Completed","Cancelled"].map(s=>{const n=state.orders.filter(o=>o.status===s).length;const pct=state.orders.length?n/state.orders.length*100:0;return `<div class="report-row"><span>${s}</span><div><i style="width:${pct}%"></i></div><b>${n}</b></div>`;}).join("")}</article>`;
-}
-function renderSettings() {
-  content.innerHTML=`${intro("WORKSPACE CONFIGURATION","Settings","Restaurant identity and technical connection status.")}
-  <div class="settings-layout">
-    <article class="surface-card settings-card"><span class="section-kicker">RESTAURANT PROFILE</span><h2>Jays Biryani</h2>
-      <label class="field-label">RESTAURANT NAME<input class="input-field" value="Jays Biryani" disabled></label>
-      <label class="field-label">CURRENCY<input class="input-field" value="NPR · Nepalese Rupee" disabled></label>
-      <label class="field-label">TIME ZONE<input class="input-field" value="Asia/Kathmandu" disabled></label>
+
+function renderReports(){
+  const total=state.orders.filter(o=>o.status!=="Cancelled").reduce((s,o)=>s+Number(o.total),0);
+  content.innerHTML=`
+    ${header("Reports","A summary of your browser-based practice data.")}
+    <div class="metrics">
+      ${metric("Total orders",state.orders.length,"All recorded orders","▣")}
+      ${metric("Order value",money(total),"Excludes cancelled orders","↗")}
+      ${metric("Average order",money(state.orders.length?total/state.orders.length:0),"Average order value","◷")}
+      ${metric("Menu items",state.menu.length,"Configured dishes","☰")}
+    </div>
+    <article class="panel report-panel"><h3>Order status summary</h3>
+      ${["Placed","Preparing","Ready","Completed","Cancelled"].map(s=>`
+        <div class="report-line"><span>${s}</span><div><i style="width:${state.orders.length?state.orders.filter(o=>o.status===s).length/state.orders.length*100:0}%"></i></div><b>${state.orders.filter(o=>o.status===s).length}</b></div>
+      `).join("")}
     </article>
-    <article class="surface-card settings-card"><span class="section-kicker">DATABASE CONNECTION</span><h2>Supabase</h2>
-      <div class="connection-detail"><i class="${supabase?"is-on":""}"></i><div><b>${supabase?"Client initialized":"Demo mode active"}</b><small>${supabase?"The browser client is configured. This does not yet confirm database reads or writes.":"Add your project URL and public anon/publishable key in src/config.js."}</small></div></div>
-      <p class="security-copy">Never place a service-role or secret key in frontend code. Database access must be protected by authentication and Row Level Security.</p>
-    </article>
-  </div>
-  <div class="demo-banner settings-banner"><b>LOCAL DEMO DATA</b><span>Resetting clears only this browser's demo data. It does not delete Supabase records.</span><button id="reset-demo" class="btn btn-danger">Reset demo data</button></div>`;
+  `;
 }
 
-function addToCart(id) {
+function renderSettings(){
+  content.innerHTML=`
+    ${header("Settings","Restaurant workspace and connection information.")}
+    <div class="settings-grid">
+      <article class="panel">
+        <h3>Restaurant information</h3>
+        <label class="field-label">Restaurant name<input class="field-input" value="Jays Biryani" disabled></label>
+        <label class="field-label">Currency<input class="field-input" value="NPR · Nepalese Rupee" disabled></label>
+        <label class="field-label">Timezone<input class="field-input" value="Asia/Kathmandu" disabled></label>
+      </article>
+      <article class="panel">
+        <h3>Database connection</h3>
+        <div class="connection-state"><i class="${supabase?"connected":"disconnected"}"></i>
+          <div><b>${supabase?"Supabase client initialized":"Demo mode"}</b>
+          <small>${supabase?"Credentials are configured. Actual database operations have not yet been implemented or verified.":"Supabase credentials are not configured."}</small></div>
+        </div>
+        <p class="security-note">Never put a service-role or secret key in frontend code. Database access must be protected with authentication and Row Level Security.</p>
+      </article>
+    </div>
+    <div class="demo-note"><b>Browser demo data</b><span>Orders are currently stored in this browser. Resetting removes this browser's practice data only.</span><button id="reset-demo" class="btn btn-danger">Reset demo</button></div>
+  `;
+}
+
+function addToCart(id){
   const item=state.menu.find(m=>m.id===id);
   if(!item)return;
   const existing=cart.find(x=>x.id===id);
@@ -304,78 +478,148 @@ function addToCart(id) {
   else cart.push({...item,qty:1});
   renderPOS();
 }
-function placeOrder() {
+
+function placeOrder(){
   if(!cart.length)return;
-  if(orderType==="Dine in"&&!selectedTable){toast("Please select a table first.");return;}
+  if(orderType==="Dine in"&&!selectedTable){
+    toast("Please select a table.");
+    return;
+  }
+
   const subtotal=cart.reduce((s,x)=>s+x.price*x.qty,0);
   const id=crypto.randomUUID?crypto.randomUUID():String(Date.now());
+
   const order={
-    id,number:1001+state.orders.length,type:orderType,
+    id,
+    number:1001+state.orders.length,
+    type:orderType,
     table:orderType==="Dine in"?selectedTable:"",
-    customer:document.querySelector("#customer-name")?.value||"",
+    customer:document.querySelector("#customer-name")?.value.trim()||"",
+    address:document.querySelector("#delivery-address")?.value.trim()||"",
     items:cart.map(({id,name,price,qty})=>({id,name,price,qty})),
-    subtotal,tax:0,total:subtotal,status:"Placed",createdAt:new Date().toISOString()
+    subtotal,
+    tax:0,
+    total:subtotal,
+    status:"Placed",
+    createdAt:new Date().toISOString()
   };
+
   state.orders.push(order);
-  if(order.table){const table=state.tables.find(t=>t.name===order.table);if(table)table.status="Occupied";}
-  save();cart=[];selectedTable="";go("Orders");toast(`Order #${order.number} created.`);
+
+  if(order.table){
+    const table=state.tables.find(t=>t.name===order.table);
+    if(table)table.status="Occupied";
+  }
+
+  save();
+  cart=[];
+  selectedTable="";
+  currentPage="Orders";
+  render();
+  toast(`Order #${order.number} created.`);
 }
-function updateOrder(id,next) {
+
+function updateOrder(id,next){
   const order=state.orders.find(o=>o.id===id);
   if(!order)return;
   order.status=next;
+
   if(next==="Completed"&&order.table){
     const table=state.tables.find(t=>t.name===order.table);
     if(table)table.status="Available";
   }
-  save();render();toast(`Order #${order.number} moved to ${next}.`);
+
+  save();
+  render();
+  toast(`Order #${order.number}: ${next}`);
 }
 
 document.addEventListener("click",e=>{
   const nav=e.target.closest("[data-page]");
-  if(nav){cart=[];go(nav.dataset.page);return;}
-  const goButton=e.target.closest("[data-go]");
-  if(goButton){go(goButton.dataset.go);return;}
+  if(nav){currentPage=nav.dataset.page;render();return;}
+
+  const go=e.target.closest("[data-go]");
+  if(go){currentPage=go.dataset.go;render();return;}
+
   const add=e.target.closest("[data-add]");
   if(add){addToCart(add.dataset.add);return;}
-  const cat=e.target.closest("[data-category]");
-  if(cat){categoryFilter=cat.dataset.category;renderPOS();return;}
+
+  const category=e.target.closest("[data-category]");
+  if(category){categoryFilter=category.dataset.category;renderPOS();return;}
+
   const type=e.target.closest("[data-type]");
   if(type){orderType=type.dataset.type;renderPOS();return;}
+
   const qty=e.target.closest("[data-qty]");
-  if(qty){const item=cart.find(x=>x.id===qty.dataset.qty);if(item){item.qty+=Number(qty.dataset.delta);if(item.qty<=0)cart=cart.filter(x=>x.id!==item.id);}renderPOS();return;}
+  if(qty){
+    const item=cart.find(x=>x.id===qty.dataset.qty);
+    if(item){
+      item.qty+=Number(qty.dataset.delta);
+      if(item.qty<=0)cart=cart.filter(x=>x.id!==item.id);
+    }
+    renderPOS();
+    return;
+  }
+
   const next=e.target.closest("[data-next]");
   if(next){updateOrder(next.dataset.status,next.dataset.next);return;}
-  const free=e.target.closest("[data-free-table]");
-  if(free){const t=state.tables.find(x=>x.id===Number(free.dataset.freeTable));if(t)t.status="Available";save();render();return;}
-  const seat=e.target.closest("[data-seat-table]");
-  if(seat){const t=state.tables.find(x=>x.id===Number(seat.dataset.seatTable));if(t)t.status="Occupied";save();render();return;}
+
   const toggle=e.target.closest("[data-toggle-menu]");
-  if(toggle){const m=state.menu.find(x=>x.id===toggle.dataset.toggleMenu);if(m)m.available=!m.available;save();render();return;}
+  if(toggle){
+    const item=state.menu.find(x=>x.id===toggle.dataset.toggleMenu);
+    if(item)item.available=!item.available;
+    save();render();return;
+  }
+
+  const tableToggle=e.target.closest("[data-table-toggle]");
+  if(tableToggle){
+    const table=state.tables.find(t=>t.id===Number(tableToggle.dataset.tableToggle));
+    if(table)table.status=table.status==="Available"?"Occupied":"Available";
+    save();render();return;
+  }
+
   if(e.target.id==="place-order")placeOrder();
+
   if(e.target.id==="clear-cart"){cart=[];renderPOS();}
+
   if(e.target.id==="add-menu"){
     const name=prompt("Dish name:");
     if(!name?.trim())return;
     const price=Number(prompt("Price in NPR:","250"));
     if(!Number.isFinite(price)||price<0){toast("Enter a valid price.");return;}
-    const category=prompt("Category:","Signature Biryani")||"Other";
-    state.menu.push({id:`jb${Date.now()}`,name:name.trim(),category,price,available:true,emoji:"🍽️",desc:""});
-    save();render();toast("Menu item added.");
+    const category=prompt("Category:","Biryani")||"Other";
+    state.menu.push({
+      id:`m${Date.now()}`,name:name.trim(),price,category,
+      emoji:"🍛",available:true,desc:""
+    });
+    save();render();toast("Dish added.");return;
   }
-  if(e.target.id==="reset-demo"&&confirm("Reset all local demo data in this browser? This will not affect Supabase.")){
-    localStorage.removeItem(STORE_KEY);state=loadState();cart=[];render();toast("Local demo data reset.");
+
+  if(e.target.id==="reset-demo"&&confirm("Reset all browser demo data?")){
+    localStorage.removeItem(STORE_KEY);
+    state={
+      menu:defaultMenu,
+      tables:defaultTables,
+      orders:[],
+      customers:[]
+    };
+    cart=[];
+    save();render();toast("Demo data reset.");
   }
 });
+
 document.addEventListener("change",e=>{
   if(e.target.id==="table-select")selectedTable=e.target.value;
 });
+
 document.addEventListener("input",e=>{
   if(e.target.id==="menu-search"){
     const position=e.target.selectionStart;
-    searchTerm=e.target.value;renderPOS();
+    searchTerm=e.target.value;
+    renderPOS();
     const input=document.querySelector("#menu-search");
-    input.focus();input.setSelectionRange(position,position);
+    input.focus();
+    input.setSelectionRange(position,position);
   }
 });
 
