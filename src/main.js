@@ -146,6 +146,10 @@ app.innerHTML = `
 `;
 
 const content = document.querySelector("#content");
+const authScreen = document.createElement("div");
+authScreen.id = "auth-screen";
+authScreen.className = "auth-screen";
+app.appendChild(authScreen);
 
 function header(title,subtitle,action=""){
   return `<div class="page-intro">
