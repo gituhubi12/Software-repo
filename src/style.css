@@ -1129,3 +1129,122 @@ td b { color: #453236; }
   .floor-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .main footer { padding:15px 0; }
 }
+
+/* Jays Biryani owner login */
+.auth-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: #101827;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 36px;
+  border-radius: 18px;
+  background: #fff;
+  color: #252b35;
+  box-shadow: 0 20px 60px #0005;
+}
+
+.auth-brand {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.auth-logo {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 14px;
+  border-radius: 15px;
+  background: #321e24;
+  color: #fff3e6;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.auth-brand h2 {
+  margin: 0 0 7px;
+  font-size: 23px;
+}
+
+.auth-brand p {
+  margin: 0;
+  color: #78808c;
+  font-size: 13px;
+}
+
+.auth-form {
+  display: grid;
+  gap: 15px;
+}
+
+.auth-form label {
+  display: grid;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.auth-form input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px;
+  border: 1px solid #dce0e6;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.auth-form input:focus {
+  outline: 2px solid #b88b69;
+  border-color: #b88b69;
+}
+
+.auth-submit {
+  padding: 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #321e24;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auth-submit:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.auth-error {
+  color: #b42318;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.auth-help {
+  margin-top: 18px;
+  color: #78808c;
+  font-size: 11px;
+  text-align: center;
+}
+
+.sign-out-btn {
+  border: 1px solid #e3e5e9;
+  border-radius: 8px;
+  padding: 9px 12px;
+  background: white;
+  color: #321e24;
+  cursor: pointer;
+}
+
+@media(max-width:520px) {
+  .auth-card {
+    padding: 25px;
+  }
+}
