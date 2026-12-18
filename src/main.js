@@ -653,7 +653,29 @@ document.addEventListener("click",e=>{
     save();render();toast("Demo data reset.");
   }
 });
+document.addEventListener("submit", async e => {
+  if (e.target.id !== "auth-form") return;
 
+  e.preventDefault();
+
+  if (!supabase) return;
+
+  const email = document.querySelector("#auth-email").value.trim();
+  const password = document.querySelector("#auth-password").value;
+  const button = e.target.querySelector(".auth-submit");
+
+  button.disabled = true;
+  button.textContent = "Signing in...";
+
+  const { error } = await supabase.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    renderLogin(error.message);
+  }
+});
 document.addEventListener("change",e=>{
   if(e.target.id==="table-select")selectedTable=e.target.value;
 });
