@@ -100,11 +100,26 @@ async function loadCloudOrders(userId){
   if(restaurantResult.error)throw restaurantResult.error;
   if(!restaurantResult.data){restaurantId=null;state.orders=[];return;}
   restaurantId=restaurantResult.data.id;
-  const result=await supabase.from("orders")
-    .select("id,order_number,order_type,status,subtotal,total_amount,delivery_address,created_at,customers(full_name,phone),order_items(item_name_snapshot,quantity,unit_price,line_total)")
-    .eq("restaurant_id",restaurantId)
-    .order("created_at",{ascending:false});
+  const [menuResult,tableResult,result]=await Promise.all([
+    supabase.from("menu_items").select("id,name,description,price,is_available,menu_categories(name)").eq("restaurant_id",restaurantId).order("name"),
+    supabase.from("restaurant_tables").select("id,table_name,capacity,status").eq("restaurant_id",restaurantId).order("table_name"),
+    supabase.from("orders")
+      .select("id,order_number,order_type,status,subtotal,total_amount,delivery_address,created_at,customers(full_name,phone),order_items(item_name_snapshot,quantity,unit_price,line_total)")
+      .eq("restaurant_id",restaurantId)
+      .order("created_at",{ascending:false})
+  ]);
+  if(menuResult.error)throw menuResult.error;
+  if(tableResult.error)throw tableResult.error;
   if(result.error)throw result.error;
+  state.menu=(menuResult.data||[]).map(item=>({
+    id:item.id,name:item.name,category:item.menu_categories?.name||"Other",
+    price:Number(item.price),emoji:"🍛",available:item.is_available,
+    desc:item.description||""
+  }));
+  state.tables=(tableResult.data||[]).map(table=>({
+    id:table.id,name:table.table_name,seats:table.capacity,
+    status:table.status==="available"?"Available":table.status==="occupied"?"Occupied":table.status
+  }));
   state.orders=(result.data||[]).map(order=>({
     id:order.id,
     number:order.order_number,
@@ -352,7 +367,7 @@ function renderPOS(){
               <strong>${money(m.price)}</strong>
               <span class="add-indicator">＋ Add to order</span>
             </button>
-          `).join("") || `<div class="empty-inline">No dishes found.</div>`}
+          `).join("") || `<div class="empty-inline">${state.menu.length?"No dishes found.":"No menu items yet. Add your real dishes and prices in Menu management."}</div>`}
         </div>
       </div>
 
@@ -474,7 +489,7 @@ function renderMenu(){
     <div class="filter-row"><span class="tag">${state.menu.length} MENU ITEMS</span><span>Sample prices — edit to match your actual menu.</span></div>
     <div class="table-wrap"><table>
       <thead><tr><th>DISH</th><th>CATEGORY</th><th>PRICE</th><th>STATUS</th><th>ACTION</th></tr></thead>
-      <tbody>${state.menu.map(m=>`
+      <tbody>${state.menu.length?state.menu.map(m=>`
         <tr>
           <td><span class="menu-name"><span>${m.emoji||"🍽️"}</span><b>${safe(m.name)}</b></span></td>
           <td>${safe(m.category)}</td>
@@ -482,7 +497,7 @@ function renderMenu(){
           <td><span class="status-pill ${m.available?"available":"cancelled"}">${m.available?"Available":"Unavailable"}</span></td>
           <td><button class="text-btn" data-toggle-menu="${safe(m.id)}">${m.available?"Disable":"Enable"}</button></td>
         </tr>
-      `).join("")}</tbody>
+      `).join(""):`<tr><td colspan="5">No menu items yet. Add your actual menu and prices to publish them on the customer website.</td></tr>`}</tbody>
     </table></div>
   `;
 }
@@ -612,7 +627,7 @@ async function updateOrder(id,next){
   toast(`Order #${order.number}: ${next}`);
 }
 
-document.addEventListener("click",e=>{
+document.addEventListener("click",async e=>{
   const nav=e.target.closest("[data-page]");
   if(nav){currentPage=nav.dataset.page;render();return;}
 
@@ -645,6 +660,11 @@ document.addEventListener("click",e=>{
   const toggle=e.target.closest("[data-toggle-menu]");
   if(toggle){
     const item=state.menu.find(x=>x.id===toggle.dataset.toggleMenu);
+    if(item&&item.cloud!==false&&supabase&&restaurantId){
+      const {error}=await supabase.from("menu_items").update({is_available:!item.available}).eq("id",item.id).eq("restaurant_id",restaurantId);
+      if(error){toast("Could not update menu item: "+error.message);return;}
+      item.available=!item.available;render();return;
+    }
     if(item)item.available=!item.available;
     save();render();return;
   }
@@ -663,14 +683,27 @@ document.addEventListener("click",e=>{
   if(e.target.id==="add-menu"){
     const name=prompt("Dish name:");
     if(!name?.trim())return;
-    const price=Number(prompt("Price in NPR:","250"));
-    if(!Number.isFinite(price)||price<0){toast("Enter a valid price.");return;}
-    const category=prompt("Category:","Biryani")||"Other";
-    state.menu.push({
-      id:`m${Date.now()}`,name:name.trim(),price,category,
-      emoji:"🍛",available:true,desc:""
-    });
-    save();render();toast("Dish added.");return;
+    const price=Number(prompt("Confirmed menu price in NPR:",""));
+    if(!Number.isFinite(price)||price<0){toast("Enter a valid confirmed price.");return;}
+    const category=(prompt("Category:","Biryani")||"Other").trim();
+    const description=prompt("Short dish description:","")||"";
+    if(supabase&&restaurantId){
+      let categoryId=null;
+      const found=await supabase.from("menu_categories").select("id").eq("restaurant_id",restaurantId).eq("name",category).maybeSingle();
+      if(found.error){toast("Could not check category: "+found.error.message);return;}
+      if(found.data)categoryId=found.data.id;
+      else{
+        const created=await supabase.from("menu_categories").insert({restaurant_id:restaurantId,name:category}).select("id").single();
+        if(created.error){toast("Could not create category: "+created.error.message);return;}
+        categoryId=created.data.id;
+      }
+      const createdItem=await supabase.from("menu_items").insert({restaurant_id:restaurantId,category_id:categoryId,name:name.trim(),description,price,is_available:true}).select("id").single();
+      if(createdItem.error){toast("Could not save menu item: "+createdItem.error.message);return;}
+      await loadCloudOrders((await supabase.auth.getUser()).data.user.id);render();toast("Menu item saved and published.");return;
+    }
+    state.menu.push({id:`m${Date.now()}`,name:name.trim(),price,category,emoji:"🍛",available:true,desc:description});
+    save();render();toast("Dish added to local demo.");
+    return;
   }
 
   if(e.target.id==="reset-demo"&&confirm("Reset all browser demo data?")){
