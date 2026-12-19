@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://software-repo.vercel.app/sitemap.xml
+Sitemap: https://software-repo-gax2.vercel.app/sitemap.xml
