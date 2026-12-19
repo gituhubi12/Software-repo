@@ -705,7 +705,17 @@ async function initializeAuth() {
     renderLogin(error.message);
     return;
   }
+document.addEventListener("click", async e => {
+  if (!e.target.closest("#sign-out")) return;
 
+  if (!supabase) return;
+
+  const { error } = await supabase.auth.signOut();
+
+  if (error) {
+    toast("Sign out failed: " + error.message);
+  }
+});
   if (data.session) {
     authScreen.style.display = "none";
   } else {
