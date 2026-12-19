@@ -116,3 +116,6 @@ body{background:#fbf8f2;color:var(--ink)}
 .menu-category .menu-price{font-size:16px;margin:7px 0 9px;font-weight:800}
 .menu-category .add-cart{padding:8px 12px;font-size:10px;letter-spacing:.5px}
 @media(max-width:700px){.menu-category .tiles{grid-template-columns:1fr;gap:11px}.menu-category .tile{grid-template-columns:100px minmax(0,1fr);min-height:126px}.menu-category .tile img{width:100px;min-height:126px}.menu-category .tile-body{padding:12px}.menu-category .tile h3{font-size:17px}}
+
+/* Jays Biryani brand logo */
+.brand-logo-image{display:block;width:148px;height:98px;object-fit:contain;border-radius:4px;background:#2b0808}.footer-brand-logo{width:170px;height:113px}.site-header .nav-wrap{min-height:106px}.footer-logo{display:inline-flex;margin-bottom:14px}@media(max-width:800px){.brand-logo-image{width:124px;height:82px}.site-header .nav-wrap{min-height:88px}}@media(max-width:540px){.brand-logo-image{width:112px;height:75px}.site-header .nav-wrap{min-height:80px}}
