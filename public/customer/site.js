@@ -24,7 +24,53 @@ document.addEventListener("DOMContentLoaded",()=>{
    menuItems=Array.isArray(items)?items:[];
    if(!menuItems.length){state.textContent="Our online menu is being updated. Please contact Jays Biryani for today's dishes, availability and prices.";return;}
    state.hidden=true;const groups=new Map();menuItems.forEach(item=>{const category=item.category_name||"Menu";if(!groups.has(category))groups.set(category,[]);groups.get(category).push(item);});
-   grid.innerHTML=[...groups.entries()].map(([category,rows])=>'<section class="menu-category" style="grid-column:1/-1"><h3 class="menu-category-title">'+escapeHtml(category)+'</h3><div class="tiles">'+rows.map(item=>{const image=typeof item.image_url==="string"&&/^https?:\/\//i.test(item.image_url)?item.image_url:"https://images.unsplash.com/photo-1563379091339-03246963d96c?auto=format&fit=crop&w=900&q=85";return '<article class="tile"><img src="'+escapeHtml(image)+'" alt="'+escapeHtml(item.name)+'" loading="lazy"><div class="tile-body"><h3>'+escapeHtml(item.name)+'</h3><p>'+escapeHtml(item.description||"Ask our team for details.")+'</p><strong class="menu-price">'+money(item.price)+'</strong><button class="add-cart" type="button" data-add-item="'+item.id+'">ADD TO CART</button></div></article>';}).join("")+'</div></section>').join("");
+   const dishPhotos={
+    "Butter Naan":"https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=900&q=85",
+    "Cheese Naan":"https://images.unsplash.com/photo-1601050690117-94f5f6fa8bd7?auto=format&fit=crop&w=900&q=85",
+    "Lachha Paroutha":"https://images.unsplash.com/photo-1600628422019-3f8a8e7b6f9f?auto=format&fit=crop&w=900&q=85",
+    "Masala Kulcha":"https://images.unsplash.com/photo-1600628422019-3f8a8e7b6f9f?auto=format&fit=crop&w=900&q=85",
+    "Plain Naan":"https://images.unsplash.com/photo-1613292443284-8d8d8f4f2b1a?auto=format&fit=crop&w=900&q=85",
+    "Rumali Roti":"https://images.unsplash.com/photo-1600628422019-3f8a8e7b6f9f?auto=format&fit=crop&w=900&q=85",
+    "Butter Chicken Masala":"https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=900&q=85",
+    "Chicken Korma":"https://images.unsplash.com/photo-1631292784640-2b24be784d5d?auto=format&fit=crop&w=900&q=85",
+    "Chicken Tikka Masala":"https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=900&q=85",
+    "Daal Makhani":"https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=900&q=85",
+    "Mushroom Korma":"https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=85",
+    "Mutton Rogan Josh":"https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=900&q=85",
+    "Saahi Paneer":"https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=900&q=85",
+    "Chicken":"https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=900&q=85",
+    "Fish":"https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=900&q=85",
+    "Mutton":"https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=900&q=85",
+    "Chicken Malai Tikka":"https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=900&q=85",
+    "Chicken Seekh Kebab":"https://images.unsplash.com/photo-1628294895950-9805252327bc?auto=format&fit=crop&w=900&q=85",
+    "Chicken Tandoori (Half)":"https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=900&q=85",
+    "Malai Paneer Tikka":"https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=900&q=85",
+    "Mutton Galouti Kebab":"https://images.unsplash.com/photo-1628294895950-9805252327bc?auto=format&fit=crop&w=900&q=85",
+    "Mutton Seekh Kebab":"https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=900&q=85",
+    "Tandoori Aalu":"https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=900&q=85",
+    "Veg Galouti Kebab":"https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=900&q=85",
+    "Green Salad":"https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=900&q=85",
+    "Khursani Ko Salan":"https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=85",
+    "Raita":"https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=900&q=85",
+    "Saffron rice":"https://images.unsplash.com/photo-1516684732162-798a0062be99?auto=format&fit=crop&w=900&q=85",
+    "Timur ko Aachar":"https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=85",
+    "Mango Lassi":"https://images.unsplash.com/photo-1553530666-ba11a7da3888?auto=format&fit=crop&w=900&q=85",
+    "Chocolate Lassi":"https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=900&q=85",
+    "Banana Lassi":"https://images.unsplash.com/photo-1577805947697-89e18249d767?auto=format&fit=crop&w=900&q=85",
+    "Coke (500ml)":"https://images.unsplash.com/photo-1554866585-cd94860890b7?auto=format&fit=crop&w=900&q=85",
+    "Fanta (500ml)":"https://images.unsplash.com/photo-1624517452488-04869289c4ca?auto=format&fit=crop&w=900&q=85",
+    "Sprite (500ml)":"https://images.unsplash.com/photo-1625772299848-391b6aef1c13?auto=format&fit=crop&w=900&q=85",
+    "Anguri Malai":"https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=900&q=85",
+    "Gajar Ko Halwa":"https://images.unsplash.com/photo-1605197161470-5d6cc5a2a3e4?auto=format&fit=crop&w=900&q=85",
+    "Kala Jamun":"https://images.unsplash.com/photo-1601303516534-0b6e4f7f7c3f?auto=format&fit=crop&w=900&q=85",
+    "Chicken Nuggets (8 Pieces)":"https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&w=900&q=85",
+    "French Fries":"https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=900&q=85",
+    "House Chicken Pizza":"https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=900&q=85",
+    "House Veg Pizza":"https://images.unsplash.com/photo-1579751626657-72bc17010498?auto=format&fit=crop&w=900&q=85",
+    "Mini Chicken Burger":"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=85",
+    "Mini Veg Burger":"https://images.unsplash.com/photo-1520072959219-c595dc870360?auto=format&fit=crop&w=900&q=85"
+   };
+   grid.innerHTML=[...groups.entries()].map(([category,rows])=>'<section class="menu-category" style="grid-column:1/-1"><h3 class="menu-category-title">'+escapeHtml(category)+'</h3><div class="tiles">'+rows.map(item=>{const image=dishPhotos[item.name]||(typeof item.image_url==="string"&&/^https?:\\/\\//i.test(item.image_url)?item.image_url:"https://images.unsplash.com/photo-1563379091339-03246963d96c?auto=format&fit=crop&w=900&q=85");return '<article class="tile"><img src="'+escapeHtml(image)+'" alt="'+escapeHtml(item.name)+'" loading="lazy"><div class="tile-body"><h3>'+escapeHtml(item.name)+'</h3><p>'+escapeHtml(item.description||"Ask our team for details.")+'</p><strong class="menu-price">'+money(item.price)+'</strong><button class="add-cart" type="button" data-add-item="'+item.id+'">ADD TO CART</button></div></article>';}).join("")+'</div></section>').join("");
   }).catch(()=>{state.textContent="We couldn't load the menu right now. Please contact us on WhatsApp for current selections and prices.";});
   const form=document.querySelector("#checkout-form");
   if(form)form.addEventListener("submit",async event=>{
