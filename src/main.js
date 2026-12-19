@@ -505,7 +505,7 @@ function renderMenu(){
 function renderCustomers(){
   const customers=[...new Set(state.orders.map(o=>o.customer).filter(Boolean))];
   content.innerHTML=`
-    ${header("Customers","Customers recorded through practice orders.")}
+    ${header("Customers","Customers who have placed orders through Jays Biryani.")}
     <div class="metrics">${metric("Customer names",customers.length,"Unique names in this browser","♙")}${metric("Total orders",state.orders.length,"All recorded orders","▣")}</div>
     <div class="panel recent-panel"><h3>Customer list</h3>
       ${customers.length?customers.map(name=>`<div class="report-line"><span>${safe(name)}</span><b>${state.orders.filter(o=>o.customer===name).length} orders</b></div>`).join(""):`<div class="empty-inline">Customer names will appear here when entered at checkout.</div>`}
@@ -523,7 +523,7 @@ function renderInventory(){
 function renderReports(){
   const total=state.orders.filter(o=>o.status!=="Cancelled").reduce((s,o)=>s+Number(o.total),0);
   content.innerHTML=`
-    ${header("Reports","A summary of your browser-based practice data.")}
+    ${header("Reports","A summary of customer orders recorded in the restaurant database.")}
     <div class="metrics">
       ${metric("Total orders",state.orders.length,"All recorded orders","▣")}
       ${metric("Order value",money(total),"Excludes cancelled orders","↗")}
@@ -540,7 +540,7 @@ function renderReports(){
 
 function renderSettings(){
   content.innerHTML=`
-    ${header("Settings","Restaurant workspace and connection information.")}
+    ${header("Settings","Restaurant workspace and database connection information.")}
     <div class="settings-grid">
       <article class="panel">
         <h3>Restaurant information</h3>
