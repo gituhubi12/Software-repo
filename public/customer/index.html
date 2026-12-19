@@ -1,0 +1,480 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#35151f">
+  <meta name="description" content="Discover Jays Biryani. Explore our biryani menu and contact us in Kathmandu, Nepal.">
+  <title>Jays Biryani | A Taste Worth Sharing</title>
+
+  <style>
+    :root {
+      --wine: #35151f;
+      --wine-light: #542632;
+      --cream: #fff8ed;
+      --gold: #d6a85c;
+      --ink: #281b1b;
+      --muted: #756967;
+      --white: #ffffff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    a { text-decoration: none; color: inherit; }
+
+    .topbar {
+      background: var(--wine);
+      color: var(--cream);
+      text-align: center;
+      padding: 9px 15px;
+      font-size: 13px;
+      letter-spacing: 1px;
+    }
+
+    header {
+      background: var(--cream);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 7%;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid #eadfce;
+    }
+
+    .brand {
+      color: var(--wine);
+      font-size: 25px;
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+
+    .brand span { color: #b17b36; }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 25px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    nav a:hover { color: #a36d32; }
+
+    .language {
+      border: 1px solid var(--gold);
+      background: transparent;
+      color: var(--wine);
+      padding: 9px 13px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .hero {
+      min-height: 580px;
+      background:
+        linear-gradient(90deg, rgba(35,12,19,.94), rgba(35,12,19,.38)),
+        url("https://images.unsplash.com/photo-1563379091339-03246963d96c?auto=format&fit=crop&w=1800&q=85")
+        center/cover;
+      display: flex;
+      align-items: center;
+      padding: 80px 9%;
+      color: white;
+    }
+
+    .hero-content { max-width: 650px; }
+
+    .eyebrow {
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    h1 {
+      font-size: clamp(42px, 6vw, 76px);
+      line-height: 1.08;
+      margin: 20px 0;
+    }
+
+    .hero p {
+      color: #f4e7df;
+      max-width: 510px;
+      font-size: 17px;
+    }
+
+    .btn {
+      display: inline-block;
+      margin-top: 28px;
+      padding: 14px 25px;
+      background: var(--gold);
+      color: var(--wine);
+      border-radius: 5px;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn:hover { background: #edc47e; }
+
+    section { padding: 85px 8%; }
+
+    .section-heading {
+      text-align: center;
+      max-width: 650px;
+      margin: 0 auto 42px;
+    }
+
+    .section-heading small {
+      color: #a36d32;
+      letter-spacing: 3px;
+      font-weight: bold;
+    }
+
+    .section-heading h2 {
+      font-size: 38px;
+      color: var(--wine);
+      margin: 10px 0;
+    }
+
+    .section-heading p { color: var(--muted); }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 25px;
+      max-width: 1150px;
+      margin: auto;
+    }
+
+    .food-card {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 8px 25px rgba(45,20,20,.07);
+      transition: transform .25s;
+    }
+
+    .food-card:hover { transform: translateY(-6px); }
+
+    .food-card img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+    }
+
+    .food-info { padding: 23px; }
+
+    .food-info h3 {
+      color: var(--wine);
+      font-size: 21px;
+      margin-bottom: 8px;
+    }
+
+    .food-info p {
+      color: var(--muted);
+      font-size: 14px;
+      min-height: 45px;
+    }
+
+    .price {
+      display: block;
+      color: #a36d32;
+      font-size: 19px;
+      font-weight: bold;
+      margin-top: 15px;
+    }
+
+    .note {
+      text-align: center;
+      color: var(--muted);
+      margin-top: 25px;
+      font-size: 13px;
+    }
+
+    .story {
+      background: var(--wine);
+      color: white;
+      text-align: center;
+    }
+
+    .story h2 {
+      font-size: 38px;
+      color: var(--gold);
+      margin-bottom: 18px;
+    }
+
+    .story p {
+      max-width: 760px;
+      margin: auto;
+      color: #f1e5df;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 25px;
+      max-width: 1050px;
+      margin: auto;
+      text-align: center;
+    }
+
+    .feature {
+      padding: 30px 20px;
+      background: white;
+      border-radius: 10px;
+    }
+
+    .feature .symbol {
+      font-size: 35px;
+      margin-bottom: 12px;
+    }
+
+    .feature h3 { color: var(--wine); margin-bottom: 8px; }
+    .feature p { color: var(--muted); font-size: 14px; }
+
+    .contact {
+      background: #f1e7d8;
+      text-align: center;
+    }
+
+    .contact-box {
+      max-width: 650px;
+      margin: auto;
+      background: white;
+      padding: 35px;
+      border-radius: 12px;
+    }
+
+    .contact-box p { margin: 12px 0; }
+
+    .contact-box a {
+      color: #95612b;
+      font-weight: bold;
+    }
+
+    footer {
+      background: #241017;
+      color: #f4e7df;
+      padding: 35px 8%;
+      text-align: center;
+    }
+
+    footer strong { color: var(--gold); }
+
+    .footer-small {
+      color: #c7b6b1;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 800px) {
+      header { flex-wrap: wrap; gap: 15px; }
+      nav { order: 3; width: 100%; gap: 16px; flex-wrap: wrap; }
+      .menu-grid, .features { grid-template-columns: 1fr 1fr; }
+      .hero { min-height: 500px; }
+    }
+
+    @media (max-width: 520px) {
+      header { padding: 15px 5%; }
+      nav { font-size: 12px; gap: 12px; }
+      .menu-grid, .features { grid-template-columns: 1fr; }
+      section { padding: 65px 6%; }
+      .hero { padding: 65px 7%; }
+      .section-heading h2 { font-size: 30px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="topbar" data-en="WELCOME TO JAYS BIRYANI" data-ne="जेस बिरयानीमा स्वागत छ">
+    WELCOME TO JAYS BIRYANI
+  </div>
+
+  <header>
+    <a class="brand" href="#">JAYS <span>BIRYANI</span></a>
+
+    <nav>
+      <a href="#home" data-en="Home" data-ne="गृहपृष्ठ">Home</a>
+      <a href="#menu" data-en="Menu" data-ne="मेनु">Menu</a>
+      <a href="#about" data-en="Our Story" data-ne="हाम्रो कथा">Our Story</a>
+      <a href="#contact" data-en="Contact" data-ne="सम्पर्क">Contact</a>
+    </nav>
+
+    <button class="language" id="languageButton" onclick="toggleLanguage()">नेपाली</button>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-content">
+        <div class="eyebrow" data-en="THE JAYS BIRYANI EXPERIENCE" data-ne="जेस बिरयानीको स्वाद">
+          THE JAYS BIRYANI EXPERIENCE
+        </div>
+
+        <h1 data-en="A Taste Worth Sharing." data-ne="बाँड्न लायक स्वाद।">
+          A Taste Worth Sharing.
+        </h1>
+
+        <p data-en="Discover Jays Biryani and explore our menu. Find your favourite flavours and get in touch with us." data-ne="जेस बिरयानीको स्वाद अनुभव गर्नुहोस्। हाम्रो मेनु हेर्नुहोस् र हामीसँग सम्पर्क गर्नुहोस्।">
+          Discover Jays Biryani and explore our menu. Find your favourite flavours and get in touch with us.
+        </p>
+
+        <a class="btn" href="#menu" data-en="EXPLORE OUR MENU" data-ne="हाम्रो मेनु हेर्नुहोस्">
+          EXPLORE OUR MENU
+        </a>
+      </div>
+    </section>
+
+    <section id="menu">
+      <div class="section-heading">
+        <small data-en="OUR MENU" data-ne="हाम्रो मेनु">OUR MENU</small>
+        <h2 data-en="Explore Our Biryani" data-ne="हाम्रो बिरयानी हेर्नुहोस्">Explore Our Biryani</h2>
+        <p data-en="Discover the dishes available at Jays Biryani." data-ne="जेस बिरयानीमा उपलब्ध परिकारहरू हेर्नुहोस्।">
+          Discover the dishes available at Jays Biryani.
+        </p>
+      </div>
+
+      <div class="menu-grid">
+        <article class="food-card">
+          <img src="https://images.unsplash.com/photo-1563379091339-03246963d96c?auto=format&fit=crop&w=800&q=85" alt="Biryani rice dish">
+          <div class="food-info">
+            <h3 data-en="Chicken Biryani" data-ne="चिकेन बिरयानी">Chicken Biryani</h3>
+            <p data-en="A biryani favourite. Ask us about today's availability." data-ne="मनपर्ने बिरयानी। आजको उपलब्धताबारे हामीलाई सोध्नुहोस्।">
+              A biryani favourite. Ask us about today's availability.
+            </p>
+            <span class="price" data-en="Price to be confirmed" data-ne="मूल्य पुष्टि हुन बाँकी">
+              Price to be confirmed
+            </span>
+          </div>
+        </article>
+
+        <article class="food-card">
+          <img src="https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=800&q=85" alt="Rice and curry dish">
+          <div class="food-info">
+            <h3 data-en="Mutton Biryani" data-ne="मटन बिरयानी">Mutton Biryani</h3>
+            <p data-en="Explore this classic biryani option." data-ne="यो क्लासिक बिरयानी विकल्प हेर्नुहोस्।">
+              Explore this classic biryani option.
+            </p>
+            <span class="price" data-en="Price to be confirmed" data-ne="मूल्य पुष्टि हुन बाँकी">
+              Price to be confirmed
+            </span>
+          </div>
+        </article>
+
+        <article class="food-card">
+          <img src="https://images.unsplash.com/photo-1596797038530-2c107229654b?auto=format&fit=crop&w=800&q=85" alt="Vegetarian rice dish">
+          <div class="food-info">
+            <h3 data-en="Veg Biryani" data-ne="भेज बिरयानी">Veg Biryani</h3>
+            <p data-en="A vegetarian option to explore." data-ne="अन्वेषण गर्न सकिने शाकाहारी विकल्प।">
+              A vegetarian option to explore.
+            </p>
+            <span class="price" data-en="Price to be confirmed" data-ne="मूल्य पुष्टि हुन बाँकी">
+              Price to be confirmed
+            </span>
+          </div>
+        </article>
+      </div>
+
+      <p class="note" data-en="Menu items, availability and prices will be confirmed with the restaurant." data-ne="मेनु, उपलब्धता र मूल्य रेस्टुरेन्टबाट पुष्टि गरिनेछ।">
+        Menu items, availability and prices will be confirmed with the restaurant.
+      </p>
+    </section>
+
+    <section>
+      <div class="section-heading">
+        <small data-en="WHY JAYS BIRYANI" data-ne="किन जेस बिरयानी">WHY JAYS BIRYANI</small>
+        <h2 data-en="Made for Food Lovers" data-ne="खाना प्रेमीहरूका लागि">Made for Food Lovers</h2>
+      </div>
+
+      <div class="features">
+        <div class="feature">
+          <div class="symbol">🍛</div>
+          <h3 data-en="Biryani Focus" data-ne="बिरयानी विशेष">Biryani Focus</h3>
+          <p data-en="Explore our biryani selections." data-ne="हाम्रो बिरयानीका विकल्पहरू हेर्नुहोस्।">
+            Explore our biryani selections.
+          </p>
+        </div>
+
+        <div class="feature">
+          <div class="symbol">❤️</div>
+          <h3 data-en="A Shared Experience" data-ne="सँगै स्वादको अनुभव">A Shared Experience</h3>
+          <p data-en="Food brings people together." data-ne="खानाले मानिसहरूलाई एकसाथ जोड्छ।">
+            Food brings people together.
+          </p>
+        </div>
+
+        <div class="feature">
+          <div class="symbol">📍</div>
+          <h3 data-en="Kathmandu, Nepal" data-ne="काठमाडौं, नेपाल">Kathmandu, Nepal</h3>
+          <p data-en="Get in touch with Jays Biryani." data-ne="जेस बिरयानीसँग सम्पर्क गर्नुहोस्।">
+            Get in touch with Jays Biryani.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="story" id="about">
+      <h2 data-en="Our Story" data-ne="हाम्रो कथा">Our Story</h2>
+      <p data-en="Welcome to Jays Biryani. We are building a place where customers can discover our menu, learn about our restaurant and connect with us. Thank you for being part of our journey." data-ne="जेस बिरयानीमा स्वागत छ। हाम्रो मेनु हेर्न, रेस्टुरेन्टबारे जान्न र हामीसँग जोडिन सकिने ठाउँ बनाउँदैछौँ। हाम्रो यात्राको हिस्सा बन्नुभएकोमा धन्यवाद।">
+        Welcome to Jays Biryani. We are building a place where customers can discover our menu, learn about our restaurant and connect with us. Thank you for being part of our journey.
+      </p>
+    </section>
+
+    <section class="contact" id="contact">
+      <div class="section-heading">
+        <small data-en="GET IN TOUCH" data-ne="सम्पर्क गर्नुहोस्">GET IN TOUCH</small>
+        <h2 data-en="Contact Jays Biryani" data-ne="जेस बिरयानीसँग सम्पर्क गर्नुहोस्">Contact Jays Biryani</h2>
+        <p data-en="Questions about our menu? Contact us directly." data-ne="हाम्रो मेनुबारे केही सोध्नुछ? हामीलाई सम्पर्क गर्नुहोस्।">
+          Questions about our menu? Contact us directly.
+        </p>
+      </div>
+
+      <div class="contact-box">
+        <p>📍 Kathmandu, Nepal</p>
+        <p>📞 <a href="tel:+9779764304710">+977 9764304710</a></p>
+        <p>✉️ <a href="mailto:jaysbiryani@gmail.com">jaysbiryani@gmail.com</a></p>
+        <a class="btn" href="https://wa.me/9779764304710" target="_blank" rel="noopener" data-en="CONTACT US ON WHATSAPP" data-ne="व्हाट्सएपमा सम्पर्क गर्नुहोस्">
+          CONTACT US ON WHATSAPP
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <strong>JAYS BIRYANI</strong>
+    <p data-en="A Taste Worth Sharing." data-ne="बाँड्न लायक स्वाद।">A Taste Worth Sharing.</p>
+    <p class="footer-small">© 2026 Jays Biryani. All rights reserved.</p>
+  </footer>
+
+  <script>
+    let currentLanguage = "en";
+
+    function toggleLanguage() {
+      currentLanguage = currentLanguage === "en" ? "ne" : "en";
+
+      document.querySelectorAll("[data-en]").forEach(element => {
+        element.textContent = element.dataset[currentLanguage];
+      });
+
+      document.documentElement.lang = currentLanguage;
+      document.getElementById("languageButton").textContent =
+        currentLanguage === "en" ? "नेपाली" : "English";
+    }
+  </script>
+
+</body>
+</html>
