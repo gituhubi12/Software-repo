@@ -73,6 +73,7 @@ let selectedTable = "";
 let categoryFilter = "All";
 let searchTerm = "";
 let toastTimer;
+let restaurantId = null;
 
 const app = document.querySelector("#app");
 
@@ -91,6 +92,34 @@ const navItems = [
 
 function save(){
   localStorage.setItem(STORE_KEY, JSON.stringify(state));
+}
+
+async function loadCloudOrders(userId){
+  if(!supabase)return;
+  const restaurantResult=await supabase.from("restaurants").select("id").eq("owner_id",userId).maybeSingle();
+  if(restaurantResult.error)throw restaurantResult.error;
+  if(!restaurantResult.data){restaurantId=null;state.orders=[];return;}
+  restaurantId=restaurantResult.data.id;
+  const result=await supabase.from("orders")
+    .select("id,order_number,order_type,status,subtotal,total_amount,delivery_address,created_at,customers(full_name,phone),order_items(item_name_snapshot,quantity,unit_price,line_total)")
+    .eq("restaurant_id",restaurantId)
+    .order("created_at",{ascending:false});
+  if(result.error)throw result.error;
+  state.orders=(result.data||[]).map(order=>({
+    id:order.id,
+    number:order.order_number,
+    type:({dine_in:"Dine in",takeaway:"Takeaway",delivery:"Delivery"})[order.order_type]||order.order_type,
+    table:"",
+    customer:order.customers?.full_name||"",
+    phone:order.customers?.phone||"",
+    address:order.delivery_address||"",
+    items:(order.order_items||[]).map(item=>({name:item.item_name_snapshot,qty:Number(item.quantity),price:Number(item.unit_price)})),
+    subtotal:Number(order.subtotal||0),
+    total:Number(order.total_amount||0),
+    status:String(order.status||"placed").replace(/^./,c=>c.toUpperCase()),
+    createdAt:order.created_at,
+    cloud:true
+  }));
 }
 
 function toast(message){
@@ -291,7 +320,7 @@ function renderOverview(){
       </div>
       ${recent.length?orderTable(recent):`<div class="empty-inline">No orders yet. Create your first order from POS.</div>`}
     </article>
-    <div class="demo-note"><b>Development mode</b><span>Orders currently save in this browser. Supabase database operations and customer checkout are the next integration stage.</span></div>
+    <div class="demo-note"><b>Live customer orders</b><span>Orders submitted through the customer website are loaded from the shared Supabase database.</span></div>
   `;
 }
 
@@ -507,8 +536,8 @@ function renderSettings(){
       <article class="panel">
         <h3>Database connection</h3>
         <div class="connection-state"><i class="${supabase?"connected":"disconnected"}"></i>
-          <div><b>${supabase?"Supabase client initialized":"Demo mode"}</b>
-          <small>${supabase?"Credentials are configured. Actual database operations have not yet been implemented or verified.":"Supabase credentials are not configured."}</small></div>
+          <div><b>${supabase?"Supabase connected":"Demo mode"}</b>
+          <small>${supabase?"Customer website orders and order status are connected to the shared database.":"Supabase credentials are not configured."}</small></div>
         </div>
         <p class="security-note">Never put a service-role or secret key in frontend code. Database access must be protected with authentication and Row Level Security.</p>
       </article>
@@ -566,16 +595,18 @@ function placeOrder(){
   toast(`Order #${order.number} created.`);
 }
 
-function updateOrder(id,next){
+async function updateOrder(id,next){
   const order=state.orders.find(o=>o.id===id);
   if(!order)return;
+  if(order.cloud&&supabase&&restaurantId){
+    const {error}=await supabase.from("orders").update({status:next.toLowerCase()}).eq("id",id).eq("restaurant_id",restaurantId);
+    if(error){toast("Could not update order: "+error.message);return;}
+  }
   order.status=next;
-
   if(next==="Completed"&&order.table){
     const table=state.tables.find(t=>t.name===order.table);
     if(table)table.status="Available";
   }
-
   save();
   render();
   toast(`Order #${order.number}: ${next}`);
@@ -718,6 +749,12 @@ document.addEventListener("click", async e => {
 });
   if (data.session) {
     authScreen.style.display = "none";
+    try {
+      await loadCloudOrders(data.session.user.id);
+      render();
+    } catch (loadError) {
+      toast("Could not load live orders: " + loadError.message);
+    }
   } else {
     authScreen.style.display = "grid";
     renderLogin();
@@ -726,7 +763,9 @@ document.addEventListener("click", async e => {
   supabase.auth.onAuthStateChange((_event, session) => {
     if (session) {
       authScreen.style.display = "none";
+      loadCloudOrders(session.user.id).then(()=>render()).catch(loadError=>toast("Could not load live orders: "+loadError.message));
     } else {
+      restaurantId=null;
       authScreen.style.display = "grid";
       renderLogin();
     }
