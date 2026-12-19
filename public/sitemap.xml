@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://software-repo.vercel.app/</loc></url>
-  <url><loc>https://software-repo.vercel.app/customer/</loc></url>
-  <url><loc>https://software-repo.vercel.app/customer/menu/</loc></url>
-  <url><loc>https://software-repo.vercel.app/customer/story/</loc></url>
-  <url><loc>https://software-repo.vercel.app/customer/catering/</loc></url>
-  <url><loc>https://software-repo.vercel.app/customer/contact/</loc></url>
-  <url><loc>https://software-repo.vercel.app/customer/blog/</loc></url>
-  <url><loc>https://software-repo.vercel.app/customer/blog/why-biryani-is-more-than-a-meal/</loc></url>
+  <url><loc>https://software-repo-gax2.vercel.app/</loc></url>
+  <url><loc>https://software-repo-gax2.vercel.app/customer/</loc></url>
+  <url><loc>https://software-repo-gax2.vercel.app/customer/menu/</loc></url>
+  <url><loc>https://software-repo-gax2.vercel.app/customer/story/</loc></url>
+  <url><loc>https://software-repo-gax2.vercel.app/customer/catering/</loc></url>
+  <url><loc>https://software-repo-gax2.vercel.app/customer/contact/</loc></url>
+  <url><loc>https://software-repo-gax2.vercel.app/customer/blog/</loc></url>
+  <url><loc>https://software-repo-gax2.vercel.app/customer/blog/why-biryani-is-more-than-a-meal/</loc></url>
+  <url><loc>https://software-repo-gax2.vercel.app/customer/assets/jays-biryani-logo.svg</loc></url>
 </urlset>
