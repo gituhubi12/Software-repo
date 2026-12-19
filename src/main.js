@@ -136,6 +136,7 @@ app.innerHTML = `
       <div class="top-actions">
         <span class="status"><i></i> ${supabase?"Client configured":"Demo mode"}</span>
         <span class="user-button">J&nbsp; Admin</span>
+        <button id="sign-out" class="sign-out-btn" type="button">Sign out</button>
       </div>
     </header>
     <section id="content"></section>
