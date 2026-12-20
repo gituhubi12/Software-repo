@@ -29,4 +29,6 @@ jobs:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
       - name: Start Android preview APK build
+        env:
+          EAS_BUILD_SKIP_LOCKFILE_CHECK: 1
         run: eas build --platform android --profile preview --non-interactive
