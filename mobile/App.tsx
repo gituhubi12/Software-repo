@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import type { Session } from '@supabase/supabase-js';
+import AuthScreen from './src/components/AuthScreen';
 import {
   ActivityIndicator,
   Alert,
@@ -44,6 +46,8 @@ const FALLBACK_DISH = 'https://images.unsplash.com/photo-1563379091339-03246963d
 const money = (value: number) => 'Rs. ' + new Intl.NumberFormat('en-NP', { maximumFractionDigits: 0 }).format(value);
 
 export default function App() {
+  const [session, setSession] = useState<Session | null>(null);
+  const [authReady, setAuthReady] = useState(false);
   const [menu, setMenu] = useState<MenuItem[]>([]);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [categories, setCategories] = useState<string[]>(['All']);
@@ -89,8 +93,51 @@ export default function App() {
   };
 
   useEffect(() => {
-    loadMenu();
+    if (!supabase) {
+      setAuthReady(true);
+      return;
+    }
+    let alive = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (alive) {
+        setSession(data.session);
+        setAuthReady(true);
+      }
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession);
+      setAuthReady(true);
+    });
+    return () => {
+      alive = false;
+      subscription.unsubscribe();
+    };
   }, []);
+
+  useEffect(() => {
+    if (session?.user.phone) setCustomerPhone(session.user.phone);
+    const savedName = session?.user.user_metadata?.full_name;
+    if (typeof savedName === 'string' && savedName.trim()) setCustomerName(savedName.trim());
+  }, [session]);
+
+  useEffect(() => {
+    if (session) loadMenu();
+  }, [session]);
+
+  const signOut = () => {
+    Alert.alert('Sign out', 'Would you like to sign out of your Jays Biryani account?', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Sign out', style: 'destructive', onPress: () => { void supabase?.auth.signOut(); } },
+    ]);
+  };
+
+  if (!authReady) {
+    return <SafeAreaView style={styles.safe}><StatusBar barStyle="light-content" backgroundColor={COLORS.wine} /><View style={styles.stateBox}><ActivityIndicator color={COLORS.gold} size="large" /><Text style={styles.stateText}>Opening your Jays Biryani account…</Text></View></SafeAreaView>;
+  }
+
+  if (!session) {
+    return <SafeAreaView style={styles.safe}><StatusBar barStyle="light-content" backgroundColor={COLORS.wine} /><AuthScreen /></SafeAreaView>;
+  }
 
   const visibleMenu = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -196,6 +243,9 @@ export default function App() {
         </View>
         <Pressable style={styles.trackTopButton} onPress={() => { setTrackingOpen(true); setTrackingError(''); }}>
           <Text style={styles.trackTopText}>TRACK</Text>
+        </Pressable>
+        <Pressable style={styles.accountButton} onPress={signOut} accessibilityRole="button" accessibilityLabel="Account and sign out">
+          <Text style={styles.accountButtonText}>ACCOUNT</Text>
         </Pressable>
         <Pressable style={styles.cartBadge} onPress={() => setCheckoutOpen(true)}>
           <Text style={styles.cartIcon}>🛍</Text>
@@ -423,7 +473,9 @@ const styles = StyleSheet.create({
   brandCopy: { flex: 1 },
   brandName: { color: COLORS.cream, fontSize: 15, fontWeight: '900', letterSpacing: 2 },
   brandTag: { color: COLORS.gold, fontSize: 8, letterSpacing: 2, marginTop: 4 },
-  trackTopButton: { paddingVertical: 9, paddingHorizontal: 10, marginRight: 7 },
+  trackTopButton: { paddingVertical: 9, paddingHorizontal: 9, marginRight: 2 },
+  accountButton: { paddingVertical: 9, paddingHorizontal: 8, marginRight: 6, borderWidth: 1, borderColor: 'rgba(198,155,84,.45)', borderRadius: 16 },
+  accountButtonText: { color: COLORS.cream, fontSize: 8, fontWeight: '900', letterSpacing: .6 },
   trackTopText: { color: COLORS.gold, fontSize: 9, fontWeight: '900', letterSpacing: 1 },
   cartBadge: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#492330', borderRadius: 20, paddingVertical: 9, paddingHorizontal: 12 },
   cartIcon: { fontSize: 15 },
