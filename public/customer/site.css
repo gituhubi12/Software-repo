@@ -239,3 +239,118 @@ body{background:#fbf8f2;color:var(--ink)}
  .restaurant-board-glow{left:calc(7% + 75px);top:calc(12% + 82px)}
 }
 @media(prefers-reduced-motion:reduce){.hero-premium,.hero-floating-food{animation:none!important}}
+
+
+/* Jays Biryani editorial homepage refresh */
+.jays-home{overflow:hidden;background:#fffaf2}
+.jays-home .jays-hero{min-height:760px;background-image:url('https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=2200&q=90');background-size:cover;background-position:center 52%}
+.jays-home .hero-inner{max-width:1240px;padding:88px 38% 72px 24px}
+.jays-home .hero h1{font:800 clamp(60px,8vw,100px)/.99 'Playfair Display',serif;letter-spacing:-2px;margin:24px 0}
+.jays-home .hero h1 i{color:#e3c18b}
+.jays-home .hero p{font-size:16px;line-height:1.9;max-width:480px}
+.jays-home .hero-kicker{display:flex;align-items:center;gap:12px;font-size:9px;letter-spacing:3px;color:#e5c994;font-weight:800}
+.jays-home .hero-kicker span{display:block;width:28px;height:1px;background:#d8b67c}
+.jays-home .hero-footnote{display:flex;justify-content:space-between;gap:15px;max-width:510px;margin-top:75px;color:#e2c99f;font-size:8px;letter-spacing:1.6px}
+.jays-home .hero-floating-food{width:min(35vw,450px);right:5%;top:52%;transform:translateY(-45%) rotate(2deg)}
+.jays-home .hero-floating-food img{height:320px}
+.jays-home .jays-marquee{overflow:hidden;background:#2b1019;color:#f2dfbd;padding:15px 0;white-space:nowrap}
+.jays-home .jays-marquee div{width:max-content;animation:jaysMarquee 32s linear infinite;font-size:10px;font-weight:800;letter-spacing:3px}
+.jays-home .jays-marquee b{color:#d6ad6b;padding:0 35px}
+@keyframes jaysMarquee{to{transform:translateX(-35%)}}
+.jays-home .jays-welcome{padding-top:110px;padding-bottom:110px}
+.jays-welcome-grid{display:grid;grid-template-columns:.55fr 1fr 1.05fr;gap:45px;align-items:center}
+.jays-section-index{align-self:start;display:flex;gap:14px;align-items:center;color:#a77b48}
+.jays-section-index span{font:italic 32px 'Playfair Display',serif}
+.jays-section-index small{font-size:8px;letter-spacing:2px;font-weight:800}
+.jays-welcome-copy h2,.jays-section-heading h2,.jays-order h2{font:700 clamp(38px,4.5vw,58px)/1.08 'Playfair Display',serif;color:#35151f;margin:13px 0 20px;letter-spacing:-.7px}
+.jays-welcome-copy h2 i,.jays-section-heading h2 i,.jays-order h2 i,.jays-final-cta h2 i{color:#a77b48}
+.jays-welcome-copy>p:not(.eyebrow),.jays-order-grid>div:first-child>p:not(.eyebrow){font-size:13px;line-height:2;color:#786a64}
+.jays-welcome-photo{position:relative;min-height:420px;padding:0 0 22px 22px}
+.jays-welcome-photo:before{content:"";position:absolute;left:0;bottom:0;width:75%;height:68%;border-left:1px solid #c9a46a;border-bottom:1px solid #c9a46a}
+.jays-welcome-photo img{position:relative;width:100%;height:400px;object-fit:cover}
+.jays-photo-note{position:absolute;right:-12px;bottom:48px;padding:12px 15px;background:#2b1019;color:#f4e4c9;font-size:8px;letter-spacing:1.8px}
+.media-frame{background:radial-gradient(ellipse at 65% 35%,#8b5b36 0%,#4b261f 35%,#211017 100%);position:relative;overflow:hidden}
+.media-frame.media-failed:after{content:"JAYS BIRYANI  ·  BETTER TASTE TOGETHER";position:absolute;inset:auto 18px 18px;padding:12px;background:#2b1019ed;border:1px solid #d6ad6b;color:#f5e4c5;text-align:center;font-size:9px;letter-spacing:2px}
+.jays-home .jays-menu-feature{background:#f1e9df;padding-top:100px;padding-bottom:105px}
+.jays-section-heading{display:flex;justify-content:space-between;align-items:end;gap:45px;margin-bottom:38px}
+.jays-section-heading>p{max-width:365px;color:#786a64;font-size:13px;line-height:1.9}
+.jays-menu-panel{display:grid;grid-template-columns:1.2fr .8fr;background:#fff;box-shadow:0 22px 65px #2b101910}
+.jays-menu-photo{min-height:475px}
+.jays-menu-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.jays-round-stamp{position:absolute;top:25px;left:25px;width:88px;height:88px;border:1px solid #f1d9ae;border-radius:50%;display:grid;align-content:center;text-align:center;color:#fff5e7;background:#2b1019c9;font-size:10px;letter-spacing:2px}
+.jays-round-stamp b{font-size:12px}
+.jays-menu-copy{align-self:center;padding:55px 52px}
+.jays-overline{font-size:9px;letter-spacing:2.5px;color:#a77b48;font-weight:800}
+.jays-menu-copy h3{font:700 40px/1.12 'Playfair Display',serif;color:#35151f;margin:17px 0}
+.jays-menu-copy p,.jays-menu-copy li{font-size:13px;line-height:1.9;color:#786a64}
+.jays-menu-copy ul{padding-left:18px;margin:20px 0 28px}
+.jays-menu-copy li{padding:3px 0}
+.jays-home .jays-choices{padding-top:100px;padding-bottom:110px}
+.jays-choice-heading{margin-bottom:35px}
+.jays-choice-grid{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #e7dac8;border-bottom:1px solid #e7dac8}
+.jays-choice-card{position:relative;display:flex;flex-direction:column;min-height:290px;padding:30px;border-right:1px solid #e7dac8;transition:background .25s,transform .25s}
+.jays-choice-card:last-child{border-right:0}
+.jays-choice-card:hover{background:#f4ecdf;transform:translateY(-4px)}
+.jays-choice-number{font-size:9px;letter-spacing:2px;color:#a77b48}
+.jays-choice-icon{position:absolute;right:30px;top:22px;font-size:25px;color:#b28a57}
+.jays-choice-card h3{font:700 27px 'Playfair Display',serif;color:#35151f;margin:45px 0 8px}
+.jays-choice-card p{font-size:13px;line-height:1.85;color:#786a64;max-width:290px}
+.jays-choice-link{display:flex;justify-content:space-between;margin-top:auto;padding-top:25px;font-size:9px;letter-spacing:1.4px;font-weight:800;color:#946a3e}
+.jays-choice-link b{font-size:15px}
+.jays-story-band{display:grid;grid-template-columns:1.1fr .9fr;background:#2b1019;color:#fff}
+.jays-story-image{min-height:530px}
+.jays-story-image>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.jays-story-image:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#16090a20,transparent 70%)}
+.jays-restaurant-sign{position:absolute;z-index:2;left:9%;top:13%;width:235px;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:16px;background:linear-gradient(145deg,#421322,#210912);border:2px solid #c9a46a;outline:1px solid #f1d7a0;outline-offset:4px;box-shadow:0 12px 35px #10060999;transform:perspective(500px) rotateY(-7deg)}
+.jays-restaurant-sign span{font-size:7px;letter-spacing:3px;color:#e6c98f}
+.jays-restaurant-sign strong{font:700 29px 'Playfair Display',serif;color:#fff0d4}
+.jays-restaurant-sign em{font:700 7px 'DM Sans',sans-serif;font-style:normal;letter-spacing:1.6px;color:#d7b77f}
+.jays-story-copy{align-self:center;padding:80px clamp(35px,7vw,105px)}
+.jays-story-copy h2{font:700 clamp(42px,5vw,62px)/1.05 'Playfair Display',serif;color:#fff;margin:17px 0}
+.jays-story-copy h2 i{color:#d4b27a}
+.jays-story-copy>p:not(.eyebrow){font-size:13px;line-height:1.95;color:#d9c9c0;max-width:430px;margin-bottom:28px}
+.jays-home .btn-light{background:#d3b27b;color:#2b1019}
+.jays-order{padding-top:105px;padding-bottom:105px}
+.jays-order-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:100px}
+.jays-order-grid>div:first-child>p:not(.eyebrow){max-width:420px}
+.jays-order-steps{border-top:1px solid #e7dac8}
+.jays-order-steps>div{display:flex;gap:25px;padding:23px 0;border-bottom:1px solid #e7dac8}
+.jays-order-steps>div>span{font:italic 26px 'Playfair Display',serif;color:#b28a57}
+.jays-order-steps h3{font:700 20px 'Playfair Display',serif;color:#35151f;margin:0 0 5px}
+.jays-order-steps p{font-size:12px;color:#786a64;margin:0}
+.jays-final-cta{padding:100px 24px;background:linear-gradient(90deg,#251018ed,#251018a6),url('https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=1800&q=85') center/cover;text-align:center;color:white}
+.jays-final-cta h2{font:700 clamp(42px,6vw,68px)/1.08 'Playfair Display',serif;margin:17px 0 28px;color:#fff}
+.jays-final-cta .eyebrow{color:#d9b87d}
+@media(max-width:900px){
+ .jays-welcome-grid{grid-template-columns:.45fr 1fr;gap:30px}
+ .jays-welcome-photo{grid-column:2}
+ .jays-menu-copy{padding:38px 30px}
+ .jays-order-grid{gap:45px}
+}
+@media(max-width:700px){
+ .jays-home .jays-hero{min-height:790px;background-size:auto 115%;background-position:62% center}
+ .jays-home .hero-inner{padding:65px 20px 330px}
+ .jays-home .hero-floating-food{top:auto;bottom:22px;right:8%;width:68%;max-width:300px;transform:rotate(2deg)}
+ .jays-home .hero-floating-food img{height:180px}
+ .jays-home .hero-footnote{margin-top:40px;flex-direction:column;gap:8px}
+ .jays-welcome-grid{grid-template-columns:1fr;gap:22px}
+ .jays-section-index{order:0}.jays-welcome-copy{order:1}.jays-welcome-photo{order:2;grid-column:auto;min-height:330px}
+ .jays-welcome-photo img{height:310px}
+ .jays-home .jays-welcome,.jays-home .jays-menu-feature,.jays-home .jays-choices,.jays-home .jays-order{padding-top:70px;padding-bottom:75px}
+ .jays-section-heading{display:block;margin-bottom:28px}
+ .jays-section-heading>p{margin-top:18px}
+ .jays-menu-panel{grid-template-columns:1fr}
+ .jays-menu-photo{min-height:300px}
+ .jays-menu-copy{padding:32px 24px}
+ .jays-choice-grid{grid-template-columns:1fr}
+ .jays-choice-card{min-height:230px;border-right:0;border-bottom:1px solid #e7dac8;padding:25px}
+ .jays-choice-card:last-child{border-bottom:0}
+ .jays-story-band{grid-template-columns:1fr}
+ .jays-story-image{min-height:330px}
+ .jays-restaurant-sign{left:8%;top:13%;width:195px;min-height:94px}
+ .jays-restaurant-sign strong{font-size:24px}
+ .jays-story-copy{padding:58px 25px}
+ .jays-order-grid{grid-template-columns:1fr;gap:30px}
+ .jays-final-cta{padding:75px 20px}
+}
+@media(prefers-reduced-motion:reduce){.jays-marquee div{animation:none}.jays-choice-card{transition:none}}
