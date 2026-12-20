@@ -55,7 +55,7 @@ export default function AuthScreen() {
     setBusy(true);
     const { error: authError } = await supabase.auth.signInWithOtp({
       phone: normalized,
-      options: { channel: 'sms' },
+      options: { channel: 'sms', data: fullName.trim() ? { full_name: fullName.trim() } : undefined },
     });
     setBusy(false);
     if (authError) {
@@ -177,6 +177,16 @@ export default function AuthScreen() {
 
           {mode === 'phone' ? (
             <>
+              <Text style={styles.label}>YOUR NAME</Text>
+              <TextInput
+                value={fullName}
+                onChangeText={setFullName}
+                placeholder="Your full name"
+                placeholderTextColor={C.muted}
+                style={styles.input}
+                autoCapitalize="words"
+                editable={phoneStep === 'number' && !busy}
+              />
               <Text style={styles.label}>MOBILE NUMBER</Text>
               <TextInput
                 value={phone}
