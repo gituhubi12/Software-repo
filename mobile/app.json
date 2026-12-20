@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "Jays Biryani",
+    "slug": "jays-biryani",
+    "scheme": "jaysbiryani",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.jaysbiryani.app"
+    },
+    "android": {
+      "package": "com.jaysbiryani.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#2B1019"
+      }
+    },
+    "extra": {
+      "eas": {
+        "projectId": ""
+      }
+    }
+  }
+}
