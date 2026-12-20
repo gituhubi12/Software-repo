@@ -139,3 +139,38 @@ body{background:#fbf8f2;color:var(--ink)}
 @keyframes photoFloat{from{transform:scale(1)}to{transform:scale(1.025)}}@keyframes foodFloat{from{transform:translateY(0) rotate(2deg)}to{transform:translateY(-9px) rotate(1deg)}}
 @media(max-width:700px){.hero-premium{background-size:cover;animation:heroDriftMobile 24s ease-in-out infinite alternate}@keyframes heroDriftMobile{from{background-position:55% center}to{background-position:68% center}}.experience-layout{grid-template-columns:1fr;gap:28px;padding-top:30px}.experience-visual{min-height:370px;padding:0 34px 45px 0}.experience-interior{height:320px}.experience-sign{left:-8px;top:22px;width:190px;min-height:95px}.experience-sign strong{font-size:22px}.experience-food{width:170px;right:0}.experience-food img{height:105px}.jays-experience{padding-top:65px;padding-bottom:65px}}
 @media(prefers-reduced-motion:reduce){.hero-premium,.hero-kicker,.hero h1,.hero-inner>p,.hero-actions,.experience-interior,.experience-food{animation:none!important}html{scroll-behavior:auto}}
+
+
+/* Jays Biryani signature brand treatment */
+.hero-premium{min-height:740px;background-position:62% 50%;background-size:cover}
+.hero-shade{background:linear-gradient(90deg,rgba(30,8,14,.97) 0%,rgba(35,10,17,.86) 39%,rgba(35,10,17,.25) 76%,rgba(35,10,17,.08) 100%),linear-gradient(0deg,rgba(28,8,14,.72),transparent 48%)}
+.hero-inner{padding-top:88px;padding-bottom:72px}
+.hero-brand-lockup{display:inline-flex;align-items:center;gap:13px;padding:9px 18px 9px 9px;margin-bottom:32px;background:rgba(35,8,14,.58);border:1px solid rgba(213,177,117,.68);box-shadow:0 12px 38px #16070b55;backdrop-filter:blur(8px)}
+.hero-brand-lockup img{width:70px;height:58px;object-fit:contain;border:1px solid #c9a46a}
+.hero-brand-lockup div{display:flex;flex-direction:column;gap:2px}
+.hero-brand-lockup span{font-size:8px;letter-spacing:2.6px;color:#d9bd8e}
+.hero-brand-lockup strong{font:700 17px 'Playfair Display',serif;letter-spacing:1.4px;color:#fff2dc}
+.hero-brand-lockup em{font:700 7px 'DM Sans',sans-serif;font-style:normal;letter-spacing:2px;color:#d0a86c}
+.hero h1{font-size:clamp(64px,8vw,106px);text-shadow:0 5px 30px #16070b55}
+.hero p{font-size:16px;max-width:470px}
+.hero .btn{box-shadow:0 8px 25px #10060a44}
+.story-band-content h2 i{color:#d4b27a}
+.story-band-image{position:relative}
+.story-band-image:after{content:"JAYS BIRYANI  ·  BETTER TASTE TOGETHER";position:absolute;left:28px;bottom:28px;padding:13px 17px;background:#2b1019eF;border:1px solid #c9a46a;color:#f3dfbd;font-size:9px;letter-spacing:2px}
+.closing-cta{position:relative;background-position:center 52%}
+.closing-cta:before{content:"JAYS BIRYANI";display:block;margin:0 auto 18px;color:#e0c18d;font:700 11px 'DM Sans',sans-serif;letter-spacing:5px}
+.nav-cta,.btn{transition:transform .22s ease,background .22s ease,box-shadow .22s ease}
+.nav-cta:hover,.btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px #2b101922}
+.way-card{transition:background .25s ease,transform .25s ease}
+.way-card:hover{transform:translateY(-4px)}
+@media(max-width:700px){
+ .hero-premium{min-height:680px;background-position:64% center}
+ .hero-inner{padding:72px 20px 55px}
+ .hero-brand-lockup{margin-bottom:27px}
+ .hero-brand-lockup img{width:60px;height:52px}
+ .hero-brand-lockup strong{font-size:15px}
+ .hero h1{font-size:clamp(57px,13vw,76px);margin:21px 0}
+ .hero-footnote{gap:15px;flex-wrap:wrap;font-size:8px}
+ .story-band-image:after{left:16px;bottom:16px;font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){.way-card,.nav-cta,.btn{transition:none}}
