@@ -29,6 +29,15 @@ type MenuItem = {
 
 type CartItem = MenuItem & { quantity: number };
 type OrderType = 'delivery' | 'takeaway' | 'dine_in';
+type TrackedOrder = {
+  order_number: number;
+  status: string;
+  order_type: string;
+  total_amount: number;
+  currency: string;
+  created_at: string;
+  items: { name: string; quantity: number; line_total: number }[];
+};
 
 const HERO_IMAGE = 'https://images.unsplash.com/photo-1563379091339-03246963d96c?auto=format&fit=crop&w=1400&q=90';
 const FALLBACK_DISH = 'https://images.unsplash.com/photo-1563379091339-03246963d96c?auto=format&fit=crop&w=700&q=85';
@@ -51,6 +60,12 @@ export default function App() {
   const [notes, setNotes] = useState('');
   const [placingOrder, setPlacingOrder] = useState(false);
   const [confirmation, setConfirmation] = useState<{ number: number; token: string; total: number } | null>(null);
+  const [trackingOpen, setTrackingOpen] = useState(false);
+  const [trackingNumber, setTrackingNumber] = useState('');
+  const [trackingToken, setTrackingToken] = useState('');
+  const [trackedOrder, setTrackedOrder] = useState<TrackedOrder | null>(null);
+  const [trackingLoading, setTrackingLoading] = useState(false);
+  const [trackingError, setTrackingError] = useState('');
 
   const loadMenu = async (quiet = false) => {
     if (!supabase) {
@@ -108,6 +123,31 @@ export default function App() {
       .filter((item) => item.quantity > 0 && item.quantity <= 20));
   };
 
+  const trackOrder = async () => {
+    if (!supabase) {
+      setTrackingError('Connect the app to Supabase before tracking orders.');
+      return;
+    }
+    const number = Number(trackingNumber.trim());
+    if (!Number.isSafeInteger(number) || number <= 0 || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(trackingToken.trim())) {
+      setTrackingError('Enter the order number and the complete private tracking code from your confirmation.');
+      return;
+    }
+    setTrackingLoading(true);
+    setTrackingError('');
+    setTrackedOrder(null);
+    const { data, error } = await supabase.rpc('get_customer_order_status', {
+      p_order_number: number,
+      p_tracking_token: trackingToken.trim(),
+    });
+    setTrackingLoading(false);
+    if (error || !data) {
+      setTrackingError('We could not find that order. Check the order number and private tracking code.');
+      return;
+    }
+    setTrackedOrder(data as TrackedOrder);
+  };
+
   const placeOrder = async () => {
     if (!supabase) {
       Alert.alert('App setup needed', 'Add the Supabase URL and public anon/publishable key to mobile/.env first.');
@@ -154,6 +194,9 @@ export default function App() {
           <Text style={styles.brandName}>JAYS BIRYANI</Text>
           <Text style={styles.brandTag}>BETTER TASTE TOGETHER</Text>
         </View>
+        <Pressable style={styles.trackTopButton} onPress={() => { setTrackingOpen(true); setTrackingError(''); }}>
+          <Text style={styles.trackTopText}>TRACK</Text>
+        </Pressable>
         <Pressable style={styles.cartBadge} onPress={() => setCheckoutOpen(true)}>
           <Text style={styles.cartIcon}>🛍</Text>
           <Text style={styles.cartBadgeText}>{cartCount}</Text>
@@ -298,6 +341,38 @@ export default function App() {
         </SafeAreaView>
       </Modal>
 
+      
+      <Modal visible={trackingOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setTrackingOpen(false)}>
+        <SafeAreaView style={styles.modalSafe}>
+          <View style={styles.modalHeader}>
+            <View><Text style={styles.eyebrow}>ORDER UPDATES</Text><Text style={styles.modalTitle}>Track your order</Text></View>
+            <Pressable onPress={() => setTrackingOpen(false)} style={styles.closeButton}><Text style={styles.closeText}>×</Text></Pressable>
+          </View>
+          <ScrollView contentContainerStyle={styles.modalContent} keyboardShouldPersistTaps="handled">
+            <Text style={styles.stateText}>Use the order number and private tracking code shown after checkout. Keep the code private.</Text>
+            <Text style={styles.formSectionTitle}>Order number</Text>
+            <TextInput value={trackingNumber} onChangeText={setTrackingNumber} placeholder="e.g. 1024" placeholderTextColor={COLORS.muted} style={styles.formInput} keyboardType="number-pad" />
+            <Text style={styles.formSectionTitle}>Private tracking code</Text>
+            <TextInput value={trackingToken} onChangeText={setTrackingToken} placeholder="Paste your tracking code" placeholderTextColor={COLORS.muted} style={styles.formInput} autoCapitalize="none" autoCorrect={false} />
+            {!!trackingError && <Text style={styles.trackingError}>{trackingError}</Text>}
+            <Pressable disabled={trackingLoading} onPress={trackOrder} style={[styles.placeOrderButton, trackingLoading && styles.buttonDisabled]}>
+              {trackingLoading ? <ActivityIndicator color={COLORS.wine} /> : <Text style={styles.placeOrderText}>FIND MY ORDER</Text>}
+            </Pressable>
+            {trackedOrder && <View style={styles.trackingCard}>
+              <Text style={styles.eyebrow}>ORDER #{trackedOrder.order_number}</Text>
+              <Text style={styles.trackingStatus}>{String(trackedOrder.status).replace(/_/g, ' ').toUpperCase()}</Text>
+              <Text style={styles.trackingMeta}>{String(trackedOrder.order_type).replace(/_/g, ' ')} · {new Date(trackedOrder.created_at).toLocaleString()}</Text>
+              {trackedOrder.items?.map((item, index) => <View key={index} style={styles.trackedItem}>
+                <Text style={styles.trackedItemName}>{item.quantity} × {item.name}</Text>
+                <Text style={styles.trackedItemPrice}>{money(Number(item.line_total))}</Text>
+              </View>)}
+              <View style={styles.subtotalRow}><Text style={styles.subtotalLabel}>Order total</Text><Text style={styles.subtotalValue}>{trackedOrder.currency || 'NPR'} {money(Number(trackedOrder.total_amount))}</Text></View>
+              <Text style={styles.stateText}>For changes or delivery questions, contact Jays Biryani at +977 9764304710.</Text>
+            </View>}
+          </ScrollView>
+        </SafeAreaView>
+      </Modal>
+
       <Modal visible={!!confirmation} animationType="fade" transparent onRequestClose={() => setConfirmation(null)}>
         <View style={styles.confirmOverlay}>
           <View style={styles.confirmCard}>
@@ -311,7 +386,17 @@ export default function App() {
               <Text selectable style={styles.confirmToken}>{confirmation.token}</Text>
               <Text style={styles.confirmTotal}>Order total · {money(confirmation.total)}</Text>
             </>}
-            <Pressable style={styles.confirmButton} onPress={() => setConfirmation(null)}><Text style={styles.confirmButtonText}>CONTINUE</Text></Pressable>
+            <Pressable style={styles.confirmButton} onPress={() => {
+              if (confirmation) {
+                setTrackingNumber(String(confirmation.number));
+                setTrackingToken(confirmation.token);
+                setTrackedOrder(null);
+                setTrackingError('');
+                setTrackingOpen(true);
+              }
+              setConfirmation(null);
+            }}><Text style={styles.confirmButtonText}>TRACK THIS ORDER</Text></Pressable>
+            <Pressable onPress={() => setConfirmation(null)} style={{ padding: 12 }}><Text style={{ color: COLORS.muted, fontSize: 10, fontWeight: '800' }}>CONTINUE SHOPPING</Text></Pressable>
           </View>
         </View>
       </Modal>
@@ -338,6 +423,8 @@ const styles = StyleSheet.create({
   brandCopy: { flex: 1 },
   brandName: { color: COLORS.cream, fontSize: 15, fontWeight: '900', letterSpacing: 2 },
   brandTag: { color: COLORS.gold, fontSize: 8, letterSpacing: 2, marginTop: 4 },
+  trackTopButton: { paddingVertical: 9, paddingHorizontal: 10, marginRight: 7 },
+  trackTopText: { color: COLORS.gold, fontSize: 9, fontWeight: '900', letterSpacing: 1 },
   cartBadge: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#492330', borderRadius: 20, paddingVertical: 9, paddingHorizontal: 12 },
   cartIcon: { fontSize: 15 },
   cartBadgeText: { color: COLORS.cream, fontWeight: '800', marginLeft: 6 },
@@ -420,6 +507,13 @@ const styles = StyleSheet.create({
   placeOrderButton: { backgroundColor: COLORS.gold, paddingVertical: 16, alignItems: 'center', borderRadius: 8 },
   placeOrderText: { color: COLORS.wine, fontSize: 11, fontWeight: '900', letterSpacing: 1 },
   buttonDisabled: { opacity: 0.55 },
+  trackingError: { color: '#A43131', fontSize: 11, lineHeight: 17, marginBottom: 12 },
+  trackingCard: { marginTop: 22, backgroundColor: COLORS.paper, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: COLORS.line },
+  trackingStatus: { color: COLORS.wine, fontSize: 24, fontWeight: '900', marginTop: 8, textTransform: 'capitalize' },
+  trackingMeta: { color: COLORS.muted, fontSize: 10, marginTop: 6, marginBottom: 12 },
+  trackedItem: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: COLORS.line },
+  trackedItemName: { color: COLORS.ink, fontSize: 11, flex: 1, paddingRight: 8 },
+  trackedItemPrice: { color: COLORS.wine, fontSize: 11, fontWeight: '800' },
   confirmOverlay: { flex: 1, backgroundColor: 'rgba(20,8,13,.72)', justifyContent: 'center', padding: 22 },
   confirmCard: { backgroundColor: COLORS.paper, borderRadius: 16, padding: 24, alignItems: 'center' },
   confirmKicker: { color: '#A17C4B', fontSize: 9, letterSpacing: 2, fontWeight: '900' },
