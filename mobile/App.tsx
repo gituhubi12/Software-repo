@@ -131,14 +131,6 @@ export default function App() {
     ]);
   };
 
-  if (!authReady) {
-    return <SafeAreaView style={styles.safe}><StatusBar barStyle="light-content" backgroundColor={COLORS.wine} /><View style={styles.stateBox}><ActivityIndicator color={COLORS.gold} size="large" /><Text style={styles.stateText}>Opening your Jays Biryani account…</Text></View></SafeAreaView>;
-  }
-
-  if (!session) {
-    return <SafeAreaView style={styles.safe}><StatusBar barStyle="light-content" backgroundColor={COLORS.wine} /><AuthScreen /></SafeAreaView>;
-  }
-
   const visibleMenu = useMemo(() => {
     const term = search.trim().toLowerCase();
     return menu.filter((item) => {
@@ -231,6 +223,14 @@ export default function App() {
     setCart([]);
     setCheckoutOpen(false);
   };
+
+  if (!authReady) {
+    return <SafeAreaView style={styles.safe}><StatusBar barStyle="light-content" backgroundColor={COLORS.wine} /><View style={styles.stateBox}><ActivityIndicator color={COLORS.gold} size="large" /><Text style={styles.stateText}>Opening your Jays Biryani account…</Text></View></SafeAreaView>;
+  }
+
+  if (!session) {
+    return <SafeAreaView style={styles.safe}><StatusBar barStyle="light-content" backgroundColor={COLORS.wine} /><AuthScreen /></SafeAreaView>;
+  }
 
   return (
     <SafeAreaView style={styles.safe}>
