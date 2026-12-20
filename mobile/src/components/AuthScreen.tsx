@@ -44,6 +44,10 @@ export default function AuthScreen() {
   const sendPhoneCode = async () => {
     clearMessages();
     const normalized = phone.trim().replace(/[\s()-]/g, '');
+    if (fullName.trim().length < 2) {
+      setError('Please enter your name.');
+      return;
+    }
     if (!/^\+[1-9]\d{7,14}$/.test(normalized)) {
       setError('Enter your phone number with country code, for example +977 98XXXXXXXX.');
       return;
@@ -55,7 +59,7 @@ export default function AuthScreen() {
     setBusy(true);
     const { error: authError } = await supabase.auth.signInWithOtp({
       phone: normalized,
-      options: { channel: 'sms', data: fullName.trim() ? { full_name: fullName.trim() } : undefined },
+      options: { channel: 'sms', data: { full_name: fullName.trim() } },
     });
     setBusy(false);
     if (authError) {
