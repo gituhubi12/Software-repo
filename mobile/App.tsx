@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import AuthScreen from './src/components/AuthScreen';
 import CustomerAccountScreen from './src/components/CustomerAccountScreen';
@@ -72,6 +72,9 @@ export default function App() {
   const [trackedOrder, setTrackedOrder] = useState<TrackedOrder | null>(null);
   const [trackingLoading, setTrackingLoading] = useState(false);
   const [trackingError, setTrackingError] = useState('');
+  const [activeTab, setActiveTab] = useState<'home' | 'menu' | 'track' | 'account'>('home');
+  const [menuOffset, setMenuOffset] = useState(0);
+  const mainScrollRef = useRef<ScrollView>(null);
 
   const loadMenu = async (quiet = false) => {
     if (!supabase) {
@@ -249,19 +252,13 @@ export default function App() {
           <Text style={styles.brandName}>JAYS BIRYANI</Text>
           <Text style={styles.brandTag}>BETTER TASTE TOGETHER</Text>
         </View>
-        <Pressable style={styles.trackTopButton} onPress={() => { setTrackingOpen(true); setTrackingError(''); }}>
-          <Text style={styles.trackTopText}>TRACK</Text>
-        </Pressable>
-        <Pressable style={styles.accountButton} onPress={() => setAuthOpen(true)} accessibilityRole="button" accessibilityLabel={session ? 'Account and sign out' : 'Sign in'}>
-          <Text style={styles.accountButtonText}>{session ? 'ACCOUNT' : 'SIGN IN'}</Text>
-        </Pressable>
         <Pressable style={styles.cartBadge} onPress={() => setCheckoutOpen(true)}>
           <Text style={styles.cartIcon}>🛍</Text>
           <Text style={styles.cartBadgeText}>{cartCount}</Text>
         </Pressable>
       </View>
 
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <ScrollView ref={mainScrollRef} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <ImageBackground source={{ uri: HERO_IMAGE }} imageStyle={styles.heroImage} style={styles.hero}>
           <View style={styles.heroShade} />
           <View style={styles.heroContent}>
@@ -278,7 +275,7 @@ export default function App() {
           <View style={styles.heroStamp}><Text style={styles.heroStampText}>JAYS{ '\n' }BIRYANI</Text></View>
         </ImageBackground>
 
-        <View style={styles.sectionHeading}>
+        <View onLayout={(event) => setMenuOffset(event.nativeEvent.layout.y)} style={styles.sectionHeading}>
           <View>
             <Text style={styles.eyebrow}>FRESH FROM OUR KITCHEN</Text>
             <Text style={styles.sectionTitle}>Find your favourite</Text>
@@ -348,6 +345,38 @@ export default function App() {
           <Text style={styles.footerLocation}>Kathmandu, Nepal</Text>
         </View>
       </ScrollView>
+
+      <View style={styles.bottomNav}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Home" onPress={() => {
+          setActiveTab('home');
+          mainScrollRef.current?.scrollTo({ y: 0, animated: true });
+        }} style={styles.navItem}>
+          <Text style={[styles.navIcon, activeTab === 'home' && styles.navIconActive]}>⌂</Text>
+          <Text style={[styles.navLabel, activeTab === 'home' && styles.navLabelActive]}>HOME</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Menu" onPress={() => {
+          setActiveTab('menu');
+          mainScrollRef.current?.scrollTo({ y: Math.max(0, menuOffset - 10), animated: true });
+        }} style={styles.navItem}>
+          <Text style={[styles.navIcon, activeTab === 'menu' && styles.navIconActive]}>▦</Text>
+          <Text style={[styles.navLabel, activeTab === 'menu' && styles.navLabelActive]}>MENU</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Track order" onPress={() => {
+          setActiveTab('track');
+          setTrackingOpen(true);
+          setTrackingError('');
+        }} style={styles.navItem}>
+          <Text style={[styles.navIcon, activeTab === 'track' && styles.navIconActive]}>◷</Text>
+          <Text style={[styles.navLabel, activeTab === 'track' && styles.navLabelActive]}>TRACK</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Account" onPress={() => {
+          setActiveTab('account');
+          setAuthOpen(true);
+        }} style={styles.navItem}>
+          <Text style={[styles.navIcon, activeTab === 'account' && styles.navIconActive]}>♙</Text>
+          <Text style={[styles.navLabel, activeTab === 'account' && styles.navLabelActive]}>ACCOUNT</Text>
+        </Pressable>
+      </View>
 
       {cartCount > 0 && (
         <Pressable style={styles.checkoutBar} onPress={() => setCheckoutOpen(true)}>
@@ -485,7 +514,7 @@ const COLORS = {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.cream },
-  topBar: { height: 72, paddingHorizontal: 20, backgroundColor: COLORS.wine, flexDirection: 'row', alignItems: 'center' },
+  topBar: { height: 68, paddingHorizontal: 18, backgroundColor: COLORS.wine, flexDirection: 'row', alignItems: 'center', elevation: 5 },
   brandMark: { width: 42, height: 42, borderRadius: 21, borderWidth: 1.5, borderColor: COLORS.gold, alignItems: 'center', justifyContent: 'center', marginRight: 11 },
   brandInitial: { color: COLORS.gold, fontSize: 25, fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif', fontStyle: 'italic' },
   brandCopy: { flex: 1 },
@@ -498,8 +527,14 @@ const styles = StyleSheet.create({
   cartBadge: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#492330', borderRadius: 20, paddingVertical: 9, paddingHorizontal: 12 },
   cartIcon: { fontSize: 15 },
   cartBadgeText: { color: COLORS.cream, fontWeight: '800', marginLeft: 6 },
-  scrollContent: { paddingBottom: 120 },
-  hero: { minHeight: 350, margin: 16, borderRadius: 18, overflow: 'hidden', justifyContent: 'center', backgroundColor: COLORS.wine },
+  scrollContent: { paddingBottom: 190 },
+  bottomNav: { position: 'absolute', bottom: 0, left: 0, right: 0, height: 66, backgroundColor: COLORS.paper, borderTopWidth: 1, borderTopColor: COLORS.line, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingBottom: Platform.OS === 'ios' ? 5 : 2, elevation: 16 },
+  navItem: { flex: 1, height: 60, alignItems: 'center', justifyContent: 'center', gap: 3 },
+  navIcon: { color: COLORS.muted, fontSize: 21, lineHeight: 24, fontWeight: '700' },
+  navIconActive: { color: COLORS.gold },
+  navLabel: { color: COLORS.muted, fontSize: 8, fontWeight: '800', letterSpacing: 1 },
+  navLabelActive: { color: COLORS.wine },
+  hero: { minHeight: 340, margin: 14, borderRadius: 20, overflow: 'hidden', justifyContent: 'center', backgroundColor: COLORS.wine },
   heroImage: { borderRadius: 18 },
   heroShade: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(34, 9, 18, .67)' },
   heroContent: { padding: 25, maxWidth: 340 },
@@ -524,16 +559,16 @@ const styles = StyleSheet.create({
   categoryText: { color: '#75645D', fontSize: 11, fontWeight: '700' },
   categoryTextActive: { color: COLORS.cream },
   menuGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', paddingHorizontal: 16, rowGap: 13 },
-  menuCard: { width: '48.3%', borderRadius: 12, overflow: 'hidden', backgroundColor: COLORS.paper, borderWidth: 1, borderColor: COLORS.line },
-  dishImage: { width: '100%', height: 116, backgroundColor: '#E9DFD4' },
-  menuCardBody: { padding: 10 },
+  menuCard: { width: '48.3%', borderRadius: 15, overflow: 'hidden', backgroundColor: COLORS.paper, borderWidth: 1, borderColor: COLORS.line, elevation: 2 },
+  dishImage: { width: '100%', height: 132, backgroundColor: '#E9DFD4' },
+  menuCardBody: { padding: 11 },
   dishCategory: { color: '#A17C4B', fontSize: 8, fontWeight: '800', letterSpacing: 1.1, textTransform: 'uppercase' },
   dishName: { color: COLORS.ink, fontSize: 13, fontWeight: '800', marginTop: 5, minHeight: 34 },
   dishDescription: { color: COLORS.muted, fontSize: 9, lineHeight: 13, marginTop: 3, minHeight: 25 },
   dishFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 },
   dishPrice: { color: COLORS.wine, fontSize: 12, fontWeight: '900' },
-  addButton: { backgroundColor: '#F2E6D5', borderRadius: 6, paddingVertical: 7, paddingHorizontal: 9 },
-  addButtonText: { color: COLORS.wine, fontSize: 10, fontWeight: '900' },
+  addButton: { backgroundColor: COLORS.wine, borderRadius: 7, paddingVertical: 8, paddingHorizontal: 11 },
+  addButtonText: { color: COLORS.cream, fontSize: 10, fontWeight: '900' },
   stateBox: { marginHorizontal: 20, marginTop: 12, padding: 25, borderRadius: 12, backgroundColor: COLORS.paper, borderWidth: 1, borderColor: COLORS.line, alignItems: 'center' },
   stateTitle: { color: COLORS.ink, fontWeight: '800', fontSize: 16, textAlign: 'center' },
   stateText: { color: COLORS.muted, fontSize: 12, textAlign: 'center', lineHeight: 19, marginTop: 8 },
@@ -543,7 +578,7 @@ const styles = StyleSheet.create({
   footerTitle: { color: COLORS.wine, fontSize: 14, fontWeight: '900', letterSpacing: 3 },
   footerTag: { color: '#A17C4B', fontSize: 8, letterSpacing: 2, marginTop: 6 },
   footerLocation: { color: COLORS.muted, fontSize: 10, marginTop: 8 },
-  checkoutBar: { position: 'absolute', bottom: 10, left: 12, right: 12, backgroundColor: COLORS.wine, borderRadius: 12, paddingVertical: 14, paddingHorizontal: 17, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', elevation: 8 },
+  checkoutBar: { position: 'absolute', bottom: 76, left: 12, right: 12, backgroundColor: COLORS.wine, borderRadius: 12, paddingVertical: 14, paddingHorizontal: 17, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', elevation: 8 },
   checkoutBarTitle: { color: COLORS.cream, fontSize: 12, fontWeight: '800' },
   checkoutBarSub: { color: '#D8BE9A', fontSize: 10, marginTop: 4 },
   checkoutBarAction: { color: COLORS.gold, fontSize: 10, fontWeight: '900', letterSpacing: 1 },
