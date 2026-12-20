@@ -95,3 +95,28 @@ document.addEventListener("DOMContentLoaded",()=>{
   }).catch(error=>{trackingState.textContent=error.message;});
  }
 });
+/* Keep private order tracking fresh without exposing order details publicly. */
+document.addEventListener("DOMContentLoaded",()=>{
+ const state=document.querySelector("#tracking-state"),details=document.querySelector("#tracking-details");
+ if(!state||!details)return;
+ const params=new URLSearchParams(location.search),order=params.get("order"),token=params.get("token");
+ if(!order||!token||!/^\\d+$/.test(order)||!/^[0-9a-f-]{36}$/i.test(token))return;
+ let refreshing=false;
+ const refresh=async()=>{
+  if(refreshing)return;refreshing=true;
+  try{
+   const data=await rpc("get_customer_order_status",{p_order_number:Number(order),p_tracking_token:token});
+   if(!data||!data.order_number)throw new Error("Order not found. Check your private tracking link.");
+   const labels={placed:"Order received",accepted:"Accepted by restaurant",preparing:"Being prepared",ready:"Ready",completed:"Completed",cancelled:"Cancelled"};
+   let status=details.querySelector(".tracking-status h2");
+   if(!status){status=document.createElement("h2");status.textContent=labels[data.status]||data.status;details.appendChild(status);}
+   else status.textContent=labels[data.status]||data.status;
+   let stamp=details.querySelector(".tracking-last-updated");
+   if(!stamp){stamp=document.createElement("p");stamp.className="tracking-last-updated muted";details.appendChild(stamp);}
+   stamp.textContent="Status checked just now. This page refreshes automatically every 30 seconds.";
+   state.hidden=true;details.hidden=false;
+  }catch(error){if(!details.hidden){let note=details.querySelector(".tracking-refresh-error");if(!note){note=document.createElement("p");note.className="notice tracking-refresh-error";details.appendChild(note);}note.textContent="Could not refresh status: "+(error.message||"Please retry.");}}
+  finally{refreshing=false;}
+ };
+ window.setInterval(refresh,30000);
+});
