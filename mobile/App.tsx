@@ -243,7 +243,7 @@ export default function App() {
         <Pressable style={styles.trackTopButton} onPress={() => { setTrackingOpen(true); setTrackingError(''); }}>
           <Text style={styles.trackTopText}>TRACK</Text>
         </Pressable>
-        <Pressable style={styles.accountButton} onPress={() => session ? signOut() : setAuthOpen(true)} accessibilityRole="button" accessibilityLabel={session ? 'Account and sign out' : 'Sign in'}>
+        <Pressable style={styles.accountButton} onPress={() => setAuthOpen(true)} accessibilityRole="button" accessibilityLabel={session ? 'Account and sign out' : 'Sign in'}>
           <Text style={styles.accountButtonText}>{session ? 'ACCOUNT' : 'SIGN IN'}</Text>
         </Pressable>
         <Pressable style={styles.cartBadge} onPress={() => setCheckoutOpen(true)}>
