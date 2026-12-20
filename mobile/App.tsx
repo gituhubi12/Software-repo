@@ -225,7 +225,7 @@ export default function App() {
   };
 
   if (!authReady) {
-    return <SafeAreaView style={styles.safe}><StatusBar barStyle="light-content" backgroundColor={COLORS.wine} /><View style={styles.stateBox}><ActivityIndicator color={COLORS.gold} size="large" /><Text style={styles.stateText}>Opening your Jays Biryani account…</Text></View></SafeAreaView>;
+    return <SafeAreaView style={styles.safe}><StatusBar barStyle="dark-content" /><View style={styles.stateBox}><ActivityIndicator color={COLORS.gold} size="large" /><Text style={styles.stateText}>Opening your Jays Biryani account…</Text></View></SafeAreaView>;
   }
 
   if (!session) {
