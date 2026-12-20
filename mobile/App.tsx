@@ -187,7 +187,7 @@ export default function App() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <StatusBar barStyle="light-content" backgroundColor={COLORS.wine} />
+      <StatusBar barStyle="light-content" />
       <View style={styles.topBar}>
         <View style={styles.brandMark}><Text style={styles.brandInitial}>J</Text></View>
         <View style={styles.brandCopy}>
@@ -431,7 +431,7 @@ const styles = StyleSheet.create({
   scrollContent: { paddingBottom: 120 },
   hero: { minHeight: 350, margin: 16, borderRadius: 18, overflow: 'hidden', justifyContent: 'center', backgroundColor: COLORS.wine },
   heroImage: { borderRadius: 18 },
-  heroShade: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(34, 9, 18, .67)' },
+  heroShade: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(34, 9, 18, .67)' },
   heroContent: { padding: 25, maxWidth: 340 },
   heroEyebrow: { color: COLORS.gold, fontSize: 9, letterSpacing: 2.5, fontWeight: '800', marginBottom: 16 },
   heroTitle: { color: '#FFF8EF', fontSize: 39, lineHeight: 43, fontWeight: '800', letterSpacing: -1 },
