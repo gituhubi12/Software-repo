@@ -70,7 +70,38 @@ document.addEventListener("DOMContentLoaded",()=>{
     "Mini Chicken Burger":"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=85",
     "Mini Veg Burger":"https://images.unsplash.com/photo-1520072959219-c595dc870360?auto=format&fit=crop&w=900&q=85"
    };
-   grid.innerHTML=[...groups.entries()].map(([category,rows])=>'<section class="menu-category" style="grid-column:1/-1"><h3 class="menu-category-title">'+escapeHtml(category)+'</h3><div class="tiles">'+rows.map(item=>{const image=dishPhotos[item.name]||(typeof item.image_url==="string"&&(()=>{try{const u=new URL(item.image_url);return u.protocol==="https:"||u.protocol==="http:";}catch{return false;}})()?item.image_url:"https://images.unsplash.com/photo-1563379091339-03246963d96c?auto=format&fit=crop&w=900&q=85");return '<article class="tile"><img src="'+escapeHtml(image)+'" alt="'+escapeHtml(item.name)+'" loading="lazy"><div class="tile-body"><h3>'+escapeHtml(item.name)+'</h3><p>'+escapeHtml(item.description||"Ask our team for details.")+'</p><strong class="menu-price">'+money(item.price)+'</strong><button class="add-cart" type="button" data-add-item="'+item.id+'">ADD TO CART</button></div></article>';}).join("")+'</div></section>').join("");
+
+   const searchInput=document.querySelector("#menu-search");
+   const clearSearch=document.querySelector("#menu-search-clear");
+   const filterBar=document.querySelector("#menu-category-filters");
+   const resultCount=document.querySelector("#menu-result-count");
+   let activeCategory="all";
+   const categories=[...groups.keys()];
+   if(filterBar)filterBar.innerHTML='<button type="button" class="menu-filter active" data-category-filter="all" aria-pressed="true">All items</button>'+categories.map(category=>'<button type="button" class="menu-filter" data-category-filter="'+escapeHtml(category)+'" aria-pressed="false">'+escapeHtml(category)+'</button>').join("");
+   const renderMenu=()=>{
+    const term=(searchInput?.value||"").trim().toLocaleLowerCase();
+    const filtered=[...groups.entries()].map(([category,rows])=>[category,rows.filter(item=>{
+     const haystack=[item.name,item.description,category].join(" ").toLocaleLowerCase();
+     return (activeCategory==="all"||category===activeCategory)&&(!term||haystack.includes(term));
+    })]).filter(([,rows])=>rows.length);
+    const count=filtered.reduce((total,[,rows])=>total+rows.length,0);
+    if(resultCount)resultCount.textContent=count+" "+(count===1?"dish":"dishes")+" found";
+    if(clearSearch)clearSearch.hidden=!term;
+    grid.innerHTML=filtered.length?filtered.map(([category,rows])=>'<section class="menu-category" style="grid-column:1/-1"><h3 class="menu-category-title">'+escapeHtml(category)+'</h3><div class="tiles">'+rows.map(item=>{
+     const image=dishPhotos[item.name]||(typeof item.image_url==="string"&&(()=>{try{const u=new URL(item.image_url);return u.protocol==="https:"||u.protocol==="http:";}catch{return false;}})()?item.image_url:"https://images.unsplash.com/photo-1563379091339-03246963d96c?auto=format&fit=crop&w=900&q=85");
+     return '<article class="tile"><img src="'+escapeHtml(image)+'" alt="'+escapeHtml(item.name)+'" loading="lazy"><div class="tile-body"><h3>'+escapeHtml(item.name)+'</h3><p>'+escapeHtml(item.description||"Ask our team for details.")+'</p><strong class="menu-price">'+money(item.price)+'</strong><button class="add-cart" type="button" data-add-item="'+item.id+'">ADD TO CART</button></div></article>';
+    }).join("")+'</div></section>').join(""):'<div class="menu-empty-state"><span>⌕</span><h3>No dishes found</h3><p>Try another food name or choose a different category.</p><button type="button" class="menu-filter menu-reset">Show all dishes</button></div>';
+   };
+   filterBar?.addEventListener("click",event=>{
+    const button=event.target.closest("[data-category-filter]");if(!button)return;
+    activeCategory=button.dataset.categoryFilter;
+    filterBar.querySelectorAll("[data-category-filter]").forEach(chip=>{const selected=chip===button;chip.classList.toggle("active",selected);chip.setAttribute("aria-pressed",String(selected));});
+    renderMenu();
+   });
+   searchInput?.addEventListener("input",renderMenu);
+   clearSearch?.addEventListener("click",()=>{searchInput.value="";renderMenu();searchInput.focus();});
+   grid.addEventListener("click",event=>{if(event.target.closest(".menu-reset")){activeCategory="all";if(searchInput)searchInput.value="";filterBar?.querySelectorAll("[data-category-filter]").forEach(chip=>{const selected=chip.dataset.categoryFilter==="all";chip.classList.toggle("active",selected);chip.setAttribute("aria-pressed",String(selected));});renderMenu();}});
+   renderMenu();
   }).catch(error=>{state.hidden=false;state.textContent="We couldn't load the menu: "+(error.message||"Please check your connection.")+" ";const retry=document.createElement("button");retry.type="button";retry.className="add-cart";retry.textContent="RETRY MENU";retry.addEventListener("click",()=>location.reload());state.appendChild(retry);});
   const form=document.querySelector("#checkout-form");
   if(form)form.addEventListener("submit",async event=>{
