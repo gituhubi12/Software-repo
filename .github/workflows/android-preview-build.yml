@@ -1,7 +1,12 @@
 name: Jays Biryani Android preview APK
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - feature/customer-ordering-foundation
+    paths:
+      - ".github/workflows/android-preview-build.yml"
+      - "mobile/**"
 
 jobs:
   build-android:
