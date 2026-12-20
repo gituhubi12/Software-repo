@@ -174,3 +174,68 @@ body{background:#fbf8f2;color:var(--ink)}
  .story-band-image:after{left:16px;bottom:16px;font-size:8px}
 }
 @media(prefers-reduced-motion:reduce){.way-card,.nav-cta,.btn{transition:none}}
+
+
+/* Stronger hero: moving biryani backdrop + floating branded food frame */
+.hero-premium{
+ min-height:760px;overflow:hidden;
+ background-image:url('https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=2200&q=90');
+ background-size:115% auto;background-position:58% 50%;
+ animation:jaysBackdropMove 28s ease-in-out infinite alternate;
+}
+@keyframes jaysBackdropMove{
+ 0%{background-position:54% 47%;background-size:115% auto}
+ 100%{background-position:68% 56%;background-size:126% auto}
+}
+.hero-shade{z-index:0;background:linear-gradient(90deg,rgba(31,9,17,.98) 0%,rgba(31,9,17,.88) 35%,rgba(31,9,17,.42) 65%,rgba(31,9,17,.13) 100%),linear-gradient(0deg,rgba(31,9,17,.52),transparent 48%)}
+.hero-inner{position:relative;z-index:2;max-width:1240px;width:100%;padding-right:38%}
+.hero-floating-food{
+ position:absolute;z-index:1;right:5.5%;top:50%;width:min(34vw,440px);
+ padding:10px 10px 0;background:#fff8ed;box-shadow:0 25px 75px #12060a88;
+ border:1px solid #d5b77f;transform:translateY(-42%) rotate(3deg);
+ animation:jaysFoodFloat 7s ease-in-out infinite;
+}
+.hero-floating-food img{width:100%;height:310px;object-fit:cover}
+.hero-floating-food span{display:block;text-align:center;padding:13px 8px 14px;color:#43202a;font-size:9px;font-weight:800;letter-spacing:2.5px}
+@keyframes jaysFoodFloat{
+ 0%,100%{transform:translateY(-42%) rotate(3deg)}
+ 50%{transform:translateY(calc(-42% - 18px)) rotate(1deg)}
+}
+/* Branded restaurant interior with a discreet in-scene Jays signboard */
+.story-band-image{
+ position:relative;min-height:560px;overflow:hidden;
+ background-image:linear-gradient(0deg,#160a0a44,#160a0a10),url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1600&q=90');
+ background-position:center;background-size:cover;
+}
+.story-band-image:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#16090a20,transparent 55%);pointer-events:none}
+.restaurant-board{
+ position:absolute;z-index:2;left:7%;top:12%;width:220px;min-height:100px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+ padding:14px 18px;background:linear-gradient(145deg,#3a101c,#210912);
+ border:2px solid #c9a46a;outline:1px solid #f1d7a0;outline-offset:4px;
+ box-shadow:0 12px 35px #10060999, inset 0 0 18px #d6ad6b20;
+ transform:perspective(500px) rotateY(-7deg);
+}
+.restaurant-board span{font-size:7px;letter-spacing:3px;color:#e6c98f}
+.restaurant-board strong{font:700 28px 'Playfair Display',serif;color:#fff0d4;text-shadow:0 2px 8px #000}
+.restaurant-board em{font:700 7px 'DM Sans',sans-serif;font-style:normal;letter-spacing:1.6px;color:#d7b77f}
+.restaurant-board-glow{position:absolute;z-index:1;left:calc(7% + 88px);top:calc(12% + 95px);width:45px;height:25px;background:#e9c17b;filter:blur(28px);opacity:.45}
+@media(max-width:900px){
+ .hero-inner{padding-right:34%}
+ .hero-floating-food{right:3%;width:33vw}
+ .hero-floating-food img{height:245px}
+}
+@media(max-width:700px){
+ .hero-premium{min-height:780px;background-size:auto 115%;background-position:61% center;animation:jaysBackdropMobile 24s ease-in-out infinite alternate}
+ @keyframes jaysBackdropMobile{from{background-position:56% center}to{background-position:72% center}}
+ .hero-shade{background:linear-gradient(90deg,rgba(31,9,17,.94),rgba(31,9,17,.72)),linear-gradient(0deg,rgba(31,9,17,.6),transparent)}
+ .hero-inner{padding:65px 20px 330px}
+ .hero-floating-food{top:auto;bottom:24px;right:8%;width:68%;max-width:300px;transform:rotate(3deg);animation:jaysFoodFloatMobile 6s ease-in-out infinite}
+ .hero-floating-food img{height:180px}
+ @keyframes jaysFoodFloatMobile{0%,100%{transform:translateY(0) rotate(3deg)}50%{transform:translateY(-11px) rotate(1deg)}}
+ .story-band-image{min-height:360px}
+ .restaurant-board{left:7%;top:12%;width:185px;min-height:88px}
+ .restaurant-board strong{font-size:24px}
+ .restaurant-board-glow{left:calc(7% + 75px);top:calc(12% + 82px)}
+}
+@media(prefers-reduced-motion:reduce){.hero-premium,.hero-floating-food{animation:none!important}}
