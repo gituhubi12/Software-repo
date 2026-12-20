@@ -66,6 +66,7 @@ function loadState(){
 }
 
 let state = loadState();
+let restaurantId = null;
 let currentPage = "Overview";
 let cart = [];
 let orderType = "Dine in";
@@ -151,6 +152,30 @@ const authScreen = document.createElement("div");
 authScreen.id = "auth-screen";
 authScreen.className = "auth-screen";
 app.appendChild(authScreen);
+
+
+async function syncDatabaseOrders(){
+  if(!supabase)return;
+  const {data:{user},error:userError}=await supabase.auth.getUser();
+  if(userError||!user)return;
+  const {data:restaurant,error:restaurantError}=await supabase.from("restaurants")
+    .select("id").eq("owner_id",user.id).maybeSingle();
+  if(restaurantError||!restaurant)return;
+  restaurantId=restaurant.id;
+  const {data:rows,error}=await supabase.from("orders")
+    .select("id,order_number,order_type,status,subtotal,total_amount,delivery_address,created_at,customers(full_name),order_items(item_name_snapshot,unit_price,quantity),restaurant_tables(table_name)")
+    .eq("restaurant_id",restaurantId).order("created_at",{ascending:false}).limit(100);
+  if(error){toast("Could not load online orders: "+error.message);return;}
+  const statusNames={placed:"Placed",accepted:"Preparing",preparing:"Preparing",ready:"Ready",completed:"Completed",cancelled:"Cancelled"};
+  state.orders=(rows||[]).map(o=>({
+    id:o.id,number:o.order_number,type:o.order_type==="delivery"?"Delivery":o.order_type==="takeaway"?"Takeaway":"Dine in",
+    table:o.restaurant_tables?.table_name||"",customer:o.customers?.full_name||"",
+    address:o.delivery_address||"",items:(o.order_items||[]).map(i=>({name:i.item_name_snapshot,price:Number(i.unit_price),qty:Number(i.quantity)})),
+    subtotal:Number(o.subtotal),tax:0,total:Number(o.total_amount),status:statusNames[o.status]||"Placed",createdAt:o.created_at
+  }));
+  save();
+  if(currentPage)render();
+}
 
 function renderAuthLoading() {
   authScreen.innerHTML = `
@@ -439,21 +464,37 @@ function renderTables(){
   `;
 }
 
-function renderMenu(){
+async function renderMenu(){
+  if(!supabase||!restaurantId){
+    content.innerHTML=`
+      ${header("Menu management","Manage Jays Biryani dishes and prices.")}
+      <div class="demo-note"><b>Database menu not loaded</b><span>Sign in and wait for the restaurant data to load before publishing customer menu items.</span></div>
+    `;
+    return;
+  }
+  content.innerHTML=`${header("Menu management","Review your database menu and choose which dishes customers can order online.")}<div class="empty-inline">Loading restaurant menu…</div>`;
+  const {data:items,error}=await supabase.from("menu_items")
+    .select("id,name,price,is_available,is_public,menu_categories(name)")
+    .eq("restaurant_id",restaurantId).order("name");
+  if(error){
+    content.innerHTML=`${header("Menu management","Manage your customer-facing menu.")}<div class="empty-state"><h3>Could not load menu</h3><p>${safe(error.message)}</p></div>`;
+    return;
+  }
+  const published=(items||[]).filter(x=>x.is_public&&x.is_available).length;
   content.innerHTML=`
-    ${header("Menu management","Manage Jays Biryani dishes and prices.",`<button class="btn btn-primary" id="add-menu">＋ Add dish</button>`)}
-    <div class="filter-row"><span class="tag">${state.menu.length} MENU ITEMS</span><span>Sample prices — edit to match your actual menu.</span></div>
+    ${header("Menu management","Check each dish and price before publishing it to customers.",`<span class="tag">${published} PUBLISHED</span>`)}
+    <div class="demo-note"><b>Important: verify prices first</b><span>Only publish dishes after confirming their names, portions and NPR prices. Unpublished dishes stay hidden from the public website.</span></div>
     <div class="table-wrap"><table>
-      <thead><tr><th>DISH</th><th>CATEGORY</th><th>PRICE</th><th>STATUS</th><th>ACTION</th></tr></thead>
-      <tbody>${state.menu.map(m=>`
+      <thead><tr><th>DISH</th><th>CATEGORY</th><th>PRICE</th><th>AVAILABILITY</th><th>WEBSITE</th><th>ACTION</th></tr></thead>
+      <tbody>${(items||[]).map(item=>`
         <tr>
-          <td><span class="menu-name"><span>${m.emoji||"🍽️"}</span><b>${safe(m.name)}</b></span></td>
-          <td>${safe(m.category)}</td>
-          <td>${money(m.price)}</td>
-          <td><span class="status-pill ${m.available?"available":"cancelled"}">${m.available?"Available":"Unavailable"}</span></td>
-          <td><button class="text-btn" data-toggle-menu="${safe(m.id)}">${m.available?"Disable":"Enable"}</button></td>
-        </tr>
-      `).join("")}</tbody>
+          <td><b>${safe(item.name)}</b></td>
+          <td>${safe(item.menu_categories?.name||"Other")}</td>
+          <td>${money(item.price)}</td>
+          <td><span class="status-pill ${item.is_available?"available":"cancelled"}">${item.is_available?"Available":"Unavailable"}</span></td>
+          <td><span class="status-pill ${item.is_public?"available":"cancelled"}">${item.is_public?"Published":"Hidden"}</span></td>
+          <td><button class="text-btn" data-publish-menu="${item.id}" data-public="${item.is_public}" ${item.is_available?"":"disabled"}>${item.is_public?"Unpublish":"Publish"}</button></td>
+        </tr>`).join("")}</tbody>
     </table></div>
   `;
 }
@@ -566,22 +607,26 @@ function placeOrder(){
   toast(`Order #${order.number} created.`);
 }
 
-function updateOrder(id,next){
+async function updateOrder(id,next){
   const order=state.orders.find(o=>o.id===id);
   if(!order)return;
+  const dbStatus={Placed:"placed",Preparing:"preparing",Ready:"ready",Completed:"completed",Cancelled:"cancelled"}[next]||"placed";
+  if(supabase&&restaurantId&&/^[0-9a-f-]{36}$/i.test(id)){
+    const {error}=await supabase.from("orders").update({status:dbStatus}).eq("id",id).eq("restaurant_id",restaurantId);
+    if(error){toast("Could not update order: "+error.message);return;}
+    await syncDatabaseOrders();
+    toast("Order #"+order.number+": "+next);
+    return;
+  }
   order.status=next;
-
   if(next==="Completed"&&order.table){
     const table=state.tables.find(t=>t.name===order.table);
     if(table)table.status="Available";
   }
-
-  save();
-  render();
-  toast(`Order #${order.number}: ${next}`);
+  save();render();toast("Order #"+order.number+": "+next);
 }
 
-document.addEventListener("click",e=>{
+document.addEventListener("click",async e=>{
   const nav=e.target.closest("[data-page]");
   if(nav){currentPage=nav.dataset.page;render();return;}
 
@@ -610,6 +655,15 @@ document.addEventListener("click",e=>{
 
   const next=e.target.closest("[data-next]");
   if(next){updateOrder(next.dataset.status,next.dataset.next);return;}
+
+  const publish=e.target.closest("[data-publish-menu]");
+  if(publish){
+    const makePublic=publish.dataset.public!=="true";
+    const {error}=await supabase.from("menu_items").update({is_public:makePublic}).eq("id",publish.dataset.publishMenu).eq("restaurant_id",restaurantId);
+    if(error){toast("Could not update website menu: "+error.message);return;}
+    toast(makePublic?"Dish published on the website.":"Dish hidden from the website.");
+    renderMenu();return;
+  }
 
   const toggle=e.target.closest("[data-toggle-menu]");
   if(toggle){
@@ -718,6 +772,7 @@ document.addEventListener("click", async e => {
 });
   if (data.session) {
     authScreen.style.display = "none";
+    await syncDatabaseOrders();
   } else {
     authScreen.style.display = "grid";
     renderLogin();
@@ -726,6 +781,7 @@ document.addEventListener("click", async e => {
   supabase.auth.onAuthStateChange((_event, session) => {
     if (session) {
       authScreen.style.display = "none";
+      syncDatabaseOrders();
     } else {
       authScreen.style.display = "grid";
       renderLogin();
