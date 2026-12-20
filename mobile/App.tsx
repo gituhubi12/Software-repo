@@ -118,21 +118,30 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (session?.user.phone) setCustomerPhone(session.user.phone);
-    const savedName = session?.user.user_metadata?.full_name;
+    if (!session || !supabase) return;
+    if (session.user.phone) setCustomerPhone(session.user.phone);
+    const savedName = session.user.user_metadata?.full_name;
     if (typeof savedName === 'string' && savedName.trim()) setCustomerName(savedName.trim());
+    void (async () => {
+      const [profile, address] = await Promise.all([
+        supabase.from('customer_profiles').select('full_name, phone').eq('user_id', session.user.id).maybeSingle(),
+        supabase.from('customer_addresses').select('address_line, area, phone, recipient_name').eq('user_id', session.user.id).eq('is_default', true).maybeSingle(),
+      ]);
+      if (profile.data?.full_name) setCustomerName(profile.data.full_name);
+      if (profile.data?.phone) setCustomerPhone(profile.data.phone);
+      if (address.data) {
+        setCustomerName(address.data.recipient_name || profile.data?.full_name || customerName);
+        setCustomerPhone(address.data.phone || profile.data?.phone || session.user.phone || '');
+        setDeliveryAddress([address.data.address_line, address.data.area].filter(Boolean).join(', '));
+      }
+    })();
   }, [session]);
 
   useEffect(() => {
     void loadMenu();
   }, []);
 
-  const signOut = () => {
-    Alert.alert('Sign out', 'Would you like to sign out of your Jays Biryani account?', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Sign out', style: 'destructive', onPress: () => { void supabase?.auth.signOut(); } },
-    ]);
-  };
+
 
   const visibleMenu = useMemo(() => {
     const term = search.trim().toLowerCase();
