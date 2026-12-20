@@ -125,6 +125,7 @@ export default function CustomerAccountScreen({ session }: { session: Session })
       {!!a.delivery_instructions&&<Text style={s.addressMeta}>{a.delivery_instructions}</Text>}
       <View style={s.actions}>{!a.is_default&&<Pressable onPress={()=>setDefault(a.id)}><Text style={s.action}>MAKE DEFAULT</Text></Pressable>}<Pressable onPress={()=>removeAddress(a.id)}><Text style={[s.action,{color:C.red}]}>DELETE</Text></Pressable></View>
     </View>) : <View style={s.empty}><Text style={s.emptyTitle}>No saved addresses yet</Text><Text style={s.emptyText}>Add your home or work address to make your next order quicker.</Text></View>}
+    <Pressable onPress={() => Alert.alert('Sign out?', 'You can sign in again using your phone number and OTP.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Sign out', style: 'destructive', onPress: () => { void supabase?.auth.signOut(); } }])} style={s.signout}><Text style={s.signoutText}>SIGN OUT</Text></Pressable>
     <Text style={s.note}>Your saved profile and addresses are private to your signed-in account.</Text>
   </ScrollView>;
 }
@@ -144,5 +145,6 @@ const s=StyleSheet.create({
  addressName:{color:C.ink,fontSize:11,fontWeight:'800',marginTop:9},addressText:{color:C.ink,fontSize:12,lineHeight:18,marginTop:5},addressMeta:{color:C.muted,fontSize:10,lineHeight:15,marginTop:4},
  actions:{flexDirection:'row',gap:20,marginTop:13},action:{color:C.wine,fontSize:9,fontWeight:'900',letterSpacing:.7},
  empty:{backgroundColor:C.paper,borderRadius:12,padding:20,alignItems:'center',borderWidth:1,borderColor:C.line},emptyTitle:{color:C.ink,fontSize:13,fontWeight:'800'},emptyText:{color:C.muted,fontSize:11,lineHeight:17,textAlign:'center',marginTop:6},
+ signout:{alignItems:'center',padding:13,marginTop:18,borderWidth:1,borderColor:C.line,borderRadius:9},signoutText:{color:C.red,fontSize:10,fontWeight:'900',letterSpacing:1},
  note:{color:C.muted,fontSize:9,lineHeight:15,textAlign:'center',marginTop:20}
 });
