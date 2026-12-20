@@ -48,6 +48,7 @@ const money = (value: number) => 'Rs. ' + new Intl.NumberFormat('en-NP', { maxim
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [authReady, setAuthReady] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
   const [menu, setMenu] = useState<MenuItem[]>([]);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [categories, setCategories] = useState<string[]>(['All']);
@@ -107,6 +108,7 @@ export default function App() {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession);
       setAuthReady(true);
+      if (nextSession) setAuthOpen(false);
     });
     return () => {
       alive = false;
@@ -121,8 +123,8 @@ export default function App() {
   }, [session]);
 
   useEffect(() => {
-    if (session) loadMenu();
-  }, [session]);
+    void loadMenu();
+  }, []);
 
   const signOut = () => {
     Alert.alert('Sign out', 'Would you like to sign out of your Jays Biryani account?', [
@@ -228,10 +230,6 @@ export default function App() {
     return <SafeAreaView style={styles.safe}><StatusBar barStyle="dark-content" /><View style={styles.stateBox}><ActivityIndicator color={COLORS.gold} size="large" /><Text style={styles.stateText}>Opening your Jays Biryani account…</Text></View></SafeAreaView>;
   }
 
-  if (!session) {
-    return <SafeAreaView style={styles.safe}><StatusBar barStyle="light-content" backgroundColor={COLORS.wine} /><AuthScreen /></SafeAreaView>;
-  }
-
   return (
     <SafeAreaView style={styles.safe}>
       <StatusBar barStyle="light-content" />
@@ -244,8 +242,8 @@ export default function App() {
         <Pressable style={styles.trackTopButton} onPress={() => { setTrackingOpen(true); setTrackingError(''); }}>
           <Text style={styles.trackTopText}>TRACK</Text>
         </Pressable>
-        <Pressable style={styles.accountButton} onPress={signOut} accessibilityRole="button" accessibilityLabel="Account and sign out">
-          <Text style={styles.accountButtonText}>ACCOUNT</Text>
+        <Pressable style={styles.accountButton} onPress={() => session ? signOut() : setAuthOpen(true)} accessibilityRole="button" accessibilityLabel={session ? 'Account and sign out' : 'Sign in'}>
+          <Text style={styles.accountButtonText}>{session ? 'ACCOUNT' : 'SIGN IN'}</Text>
         </Pressable>
         <Pressable style={styles.cartBadge} onPress={() => setCheckoutOpen(true)}>
           <Text style={styles.cartIcon}>🛍</Text>
@@ -347,6 +345,16 @@ export default function App() {
           <Text style={styles.checkoutBarAction}>CHECKOUT  →</Text>
         </Pressable>
       )}
+
+      <Modal visible={authOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setAuthOpen(false)}>
+        <SafeAreaView style={styles.safe}>
+          <View style={styles.modalHeader}>
+            <View><Text style={styles.eyebrow}>JAYS BIRYANI</Text><Text style={styles.modalTitle}>Your account</Text></View>
+            <Pressable onPress={() => setAuthOpen(false)} style={styles.closeButton}><Text style={styles.closeText}>×</Text></Pressable>
+          </View>
+          <AuthScreen />
+        </SafeAreaView>
+      </Modal>
 
       <Modal visible={checkoutOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setCheckoutOpen(false)}>
         <SafeAreaView style={styles.modalSafe}>
