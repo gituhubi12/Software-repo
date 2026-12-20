@@ -129,7 +129,7 @@ export default function App() {
       return;
     }
     const number = Number(trackingNumber.trim());
-    if (!Number.isSafeInteger(number) || number <= 0 || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(trackingToken.trim())) {
+    if (!Number.isSafeInteger(number) || number <= 0 || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(trackingToken.trim())) {
       setTrackingError('Enter the order number and the complete private tracking code from your confirmation.');
       return;
     }
@@ -366,7 +366,7 @@ export default function App() {
                 <Text style={styles.trackedItemName}>{item.quantity} × {item.name}</Text>
                 <Text style={styles.trackedItemPrice}>{money(Number(item.line_total))}</Text>
               </View>)}
-              <View style={styles.subtotalRow}><Text style={styles.subtotalLabel}>Order total</Text><Text style={styles.subtotalValue}>{trackedOrder.currency || 'NPR'} {money(Number(trackedOrder.total_amount))}</Text></View>
+              <View style={styles.subtotalRow}><Text style={styles.subtotalLabel}>Order total</Text><Text style={styles.subtotalValue}>{money(Number(trackedOrder.total_amount))}</Text></View>
               <Text style={styles.stateText}>For changes or delivery questions, contact Jays Biryani at +977 9764304710.</Text>
             </View>}
           </ScrollView>
