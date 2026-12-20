@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import AuthScreen from './src/components/AuthScreen';
+import CustomerAccountScreen from './src/components/CustomerAccountScreen';
 import {
   ActivityIndicator,
   Alert,
@@ -352,7 +353,7 @@ export default function App() {
             <View><Text style={styles.eyebrow}>JAYS BIRYANI</Text><Text style={styles.modalTitle}>Your account</Text></View>
             <Pressable onPress={() => setAuthOpen(false)} style={styles.closeButton}><Text style={styles.closeText}>×</Text></Pressable>
           </View>
-          <AuthScreen />
+          {session ? <CustomerAccountScreen session={session} /> : <AuthScreen />}
         </SafeAreaView>
       </Modal>
 
