@@ -24,11 +24,14 @@ Never put a Supabase `service_role` or secret key in this app. Only public clien
 - Cart and quantity controls
 - Guest checkout through `submit_customer_order`
 - Displays order number and private tracking token after successful submission
+- Dedicated order lookup using order number plus private UUID tracking token
+- Order status, item summary, quantities, and total shown after a successful lookup
+- Confirmation screen can open tracking with the new order details prefilled
 
 The app uses the existing customer RPCs and does not create duplicate menu or order tables. Payments are not integrated; checkout submits an order request for restaurant confirmation.
 
 ## Next
-- Add a dedicated order-tracking screen using `get_customer_order_status`
+- Test order tracking against a real test order using `get_customer_order_status`
 - Add customer account features only after deciding the account and privacy model
 - Test the full customer-to-admin order flow
 - Configure EAS project linking and production app builds
