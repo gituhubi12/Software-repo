@@ -16,7 +16,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { supabase, supabaseConfigured } from './src/lib/supabase';
+import { supabase } from './src/lib/supabase';
 
 type MenuItem = {
   id: string;
