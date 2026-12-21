@@ -60,6 +60,8 @@
         <div class="menu-grid" id="menu-grid"><div class="loading-card">Loading the latest menu…</div></div>
       </section>
 
+      <section class="view" id="view-favorites" aria-labelledby="favorites-title"><div class="page-heading"><span class="eyebrow">YOUR SHORTLIST</span><h1 id="favorites-title">Saved favourites</h1><p>Keep the dishes you love close at hand.</p></div><div class="menu-grid" id="favorites-grid"></div></section>
+
       <section class="view" id="view-cart" aria-labelledby="cart-title">
         <div class="page-heading"><span class="eyebrow">ALMOST THERE</span><h1 id="cart-title">Your basket</h1><p>Review your selection before checkout.</p></div>
         <div id="cart-content"></div>
@@ -74,6 +76,7 @@
     <nav class="bottom-nav" aria-label="Main navigation">
       <button class="nav-button active" data-view="home"><span>⌂</span><small>Home</small></button>
       <button class="nav-button" data-view="menu"><span>▦</span><small>Menu</small></button>
+      <button class="nav-button" data-view="favorites"><span>♡</span><small>Saved</small></button>
       <button class="nav-button cart-nav" data-view="cart"><span>♧<i id="cart-count">0</i></span><small>Basket</small></button>
       <button class="nav-button" data-view="orders"><span>▤</span><small>Orders</small></button>
     </nav>
