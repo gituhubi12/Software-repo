@@ -864,7 +864,11 @@ document.addEventListener("submit", async e => {
           restaurant_id:restaurantId,item_id:item.id,movement_type:"purchase",
           quantity:opening,unit_cost:unitCost,note:"Opening stock",created_by:user.id
         });
-        if(movementError)throw movementError;
+        if(movementError){
+          toast("Ingredient added, but opening stock was not recorded. Add it using Record stock movement.");
+          await renderInventory();
+          return;
+        }
       }
       toast("Ingredient added to inventory.");
       await renderInventory();
@@ -887,7 +891,11 @@ document.addEventListener("submit", async e => {
       const {error:costError}=await supabase.from("inventory_items")
         .update({unit_cost:unitCost,updated_at:new Date().toISOString()})
         .eq("id",itemId).eq("restaurant_id",restaurantId);
-      if(costError)throw costError;
+      if(costError){
+        toast("Stock movement saved, but the unit cost could not be updated.");
+        await renderInventory();
+        return;
+      }
     }
     toast(movementType==="purchase"?"Stock restocked.":movementType==="usage"?"Kitchen usage recorded.":"Wastage recorded.");
     await renderInventory();
