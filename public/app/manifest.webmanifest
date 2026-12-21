@@ -1,0 +1,16 @@
+{
+  "id": "/app/",
+  "name": "Jays Biryani",
+  "short_name": "Jays Biryani",
+  "description": "Browse the Jays Biryani menu and order for delivery or pickup in Kathmandu.",
+  "start_url": "/app/",
+  "scope": "/app/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff8ed",
+  "theme_color": "#35151f",
+  "lang": "en",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
