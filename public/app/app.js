@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.0";
 const SUPABASE_URL="https://mjidhhyiurcyruwnwbmb.supabase.co";
-const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXAiLCJyZWYiOiJtamlk aGh5aXVyY3lydXduc2JtYiIsInJvbGUiOiJhbm9uIiwiaWF0IjoxNzk3NTE3OTkxLCJleHAiOjIxMTMwOTM5OTF9.jRnOhDhWq3yGUP3o8B052zk_7wJ7Q928xAghGLnlzq0".replaceAll(" ","");
+const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1qaWRoaHlpdXJjeXJ1d253Ym1iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MTc5OTEsImV4cCI6MjExMzA5Mzk5MX0.jRnOhDhWq3yGUP3o8B052zk_7wJ7Q928xAghGLnlzq0";
 const RESTAURANT_ID="a249f32b-9ad4-44ba-b1ca-2ad4c711ef0c";
 const supabase=createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $=selector=>document.querySelector(selector);
@@ -9,7 +9,56 @@ const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<
 let menu=[],cart=[],category="All",search="",currentView="home",installPrompt=null;
 try{cart=JSON.parse(localStorage.getItem("jays-app-cart-v1")||"[]");if(!Array.isArray(cart))cart=[];}catch{cart=[];}
 let recentOrders=[];try{recentOrders=JSON.parse(localStorage.getItem("jays-app-orders-v1")||"[]");if(!Array.isArray(recentOrders))recentOrders=[];}catch{recentOrders=[];}
-function persistCart(){localStorage.setItem("jays-app-cart-v1",JSON.stringify(cart));updateCartCount();}
+
+let currentUser=null,otpPhone="",otpSent=false;
+function renderAccountButton(){$("#account-button").textContent=currentUser?"My account":"Sign in";}
+function renderAccountPanel(){
+ const host=$("#account-content");
+ if(currentUser){
+  host.innerHTML='<p class="account-help">Signed in with <b>'+escapeHtml(currentUser.phone||"your verified account")+'</b>.</p><form id="profile-form" class="account-form"><label>Your name<input name="full_name" required minlength="2" maxlength="120" value="'+escapeHtml(currentUser.user_metadata?.full_name||"")+'" placeholder="Your full name"></label><p class="account-error" id="account-error"></p><button class="primary-button full-button" type="submit">Save profile</button></form><button class="secondary-action full-button" id="signout-button" type="button">Sign out</button>';
+ }else if(otpSent){
+  host.innerHTML='<form id="otp-form" class="account-form"><label>Verification code sent to '+escapeHtml(otpPhone)+'<input name="token" inputmode="numeric" autocomplete="one-time-code" required minlength="6" maxlength="8" placeholder="Enter SMS code"></label><p class="account-error" id="account-error"></p><button class="primary-button full-button" type="submit">Verify and sign in</button></form><button class="secondary-action full-button" id="change-phone" type="button">Change phone number</button>';
+ }else{
+  host.innerHTML='<form id="phone-form" class="account-form"><label>Mobile number<input name="phone" type="tel" autocomplete="tel" inputmode="tel" required pattern="\\+[1-9][0-9]{7,14}" placeholder="+977 98XXXXXXXX"></label><p class="account-help">Enter your number with country code, for example +977. Standard SMS charges may apply.</p><p class="account-error" id="account-error"></p><button class="primary-button full-button" type="submit">Send verification code</button></form><p class="account-help">You can still browse the menu and order as a guest.</p>';
+ }
+}
+async function openAccount(){renderAccountPanel();$("#account-modal").hidden=false;document.body.style.overflow="hidden";}
+function closeAccount(){$("#account-modal").hidden=true;document.body.style.overflow="";}
+async function loadAuthSession(){const {data,error}=await supabase.auth.getSession();if(error)console.warn("Auth session:",error.message);currentUser=data?.session?.user||null;renderAccountButton();}
+supabase.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;renderAccountButton();if(!$("#account-modal").hidden)renderAccountPanel();});
+$("#account-button").addEventListener("click",openAccount);
+$("#account-content").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const form=event.target,err=$("#account-error");
+ if(form.id==="phone-form"){
+  const phone=new FormData(form).get("phone").replace(/[\\s()-]/g,"");
+  const submit=form.querySelector("button[type=submit]");submit.disabled=true;submit.textContent="Sending code…";
+  const {error}=await supabase.auth.signInWithOtp({phone,options:{shouldCreateUser:true,channel:"sms"}});
+  submit.disabled=false;submit.textContent="Send verification code";
+  if(error){err.textContent=error.message+" If SMS login is not enabled, the Supabase phone provider and SMS service must be configured.";return;}
+  otpPhone=phone;otpSent=true;renderAccountPanel();toast("Verification code sent.");
+ }else if(form.id==="otp-form"){
+  const token=String(new FormData(form).get("token")||"").trim();
+  const submit=form.querySelector("button[type=submit]");submit.disabled=true;submit.textContent="Verifying…";
+  const {data,error}=await supabase.auth.verifyOtp({phone:otpPhone,token,type:"sms"});
+  submit.disabled=false;submit.textContent="Verify and sign in";
+  if(error){err.textContent=error.message;return;}
+  currentUser=data.user||data.session?.user||null;otpSent=false;renderAccountButton();renderAccountPanel();toast("Phone verified. You're signed in.");
+ }else if(form.id==="profile-form"){
+  const fullName=String(new FormData(form).get("full_name")||"").trim();
+  const {error}=await supabase.from("customer_profiles").upsert({user_id:currentUser.id,full_name:fullName,phone:currentUser.phone},{onConflict:"user_id"});
+  if(error){err.textContent="Couldn't save your profile: "+error.message;return;}
+  await supabase.auth.updateUser({data:{full_name:fullName}});
+  toast("Profile saved.");
+ }
+});
+$("#account-content").addEventListener("click",async event=>{
+ if(event.target.id==="change-phone"){otpSent=false;otpPhone="";renderAccountPanel();}
+ if(event.target.id==="signout-button"){const {error}=await supabase.auth.signOut();if(error){$("#account-error").textContent=error.message;return;}currentUser=null;renderAccountButton();renderAccountPanel();toast("Signed out.");}
+});
+$("#close-account").addEventListener("click",closeAccount);
+$("#account-modal").addEventListener("click",event=>{if(event.target.id==="account-modal")closeAccount();});
+\nfunction persistCart(){localStorage.setItem("jays-app-cart-v1",JSON.stringify(cart));updateCartCount();}
 function updateCartCount(){$("#cart-count").textContent=cart.reduce((sum,item)=>sum+item.quantity,0);}
 function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2600);}
 function showView(name){currentView=name;document.querySelectorAll(".view").forEach(view=>view.classList.toggle("active",view.id==="view-"+name));document.querySelectorAll(".nav-button").forEach(button=>button.classList.toggle("active",button.dataset.view===name));if(name==="cart")renderCart();if(name==="orders"){renderOrders();refreshOrderStatuses();}window.scrollTo({top:0,behavior:"smooth"});}
@@ -34,4 +83,4 @@ $("#checkout-form").addEventListener("submit",async event=>{event.preventDefault
 window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;$("#install-button").hidden=false;});
 $("#install-button").addEventListener("click",async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$("#install-button").hidden=true;});
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(error=>console.warn("App offline setup unavailable",error)));}
-updateCartCount();renderCart();renderOrders();loadMenu();setInterval(()=>{if(currentView==="orders")refreshOrderStatuses();},20000);
+updateCartCount();renderCart();renderOrders();loadMenu();loadAuthSession();setInterval(()=>{if(currentView==="orders")refreshOrderStatuses();},20000);
