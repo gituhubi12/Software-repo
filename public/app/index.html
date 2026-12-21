@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#35151f">
+  <meta name="description" content="Order Jays Biryani in Kathmandu. Browse the live menu and order for delivery or pickup.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="stylesheet" href="./app.css">
+  <title>Jays Biryani — Order App</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <a class="brand" href="#home" aria-label="Jays Biryani home">
+        <span class="brand-mark">J</span>
+        <span class="brand-copy"><b>JAYS <i>BIRYANI</i></b><small>A TASTE WORTH SHARING</small></span>
+      </a>
+      <button class="icon-button" id="install-button" hidden aria-label="Install Jays Biryani app">⇩</button>
+    </header>
+
+    <main id="app-main">
+      <section class="view active" id="view-home" aria-labelledby="home-title">
+        <div class="hero">
+          <div class="hero-copy">
+            <span class="eyebrow">MADE TO BE SHARED</span>
+            <h1 id="home-title">Your biryani moment starts here.</h1>
+            <p>Explore the Jays menu and order your favourites for pickup or delivery.</p>
+            <button class="primary-button" data-go="menu">Explore menu <span>→</span></button>
+          </div>
+          <div class="hero-image" role="img" aria-label="Biryani rice with aromatic spices"></div>
+          <div class="hero-stamp"><span>JAYS</span><b>BIRYANI</b><small>KATHMANDU</small></div>
+        </div>
+
+        <div class="section-heading">
+          <div><span class="eyebrow">HANDPICKED FOR YOU</span><h2>Popular picks</h2></div>
+          <button class="text-button" data-go="menu">Full menu →</button>
+        </div>
+        <div class="featured-grid" id="featured-items"><div class="loading-card">Preparing the menu…</div></div>
+
+        <section class="app-promo">
+          <div class="promo-icon">✦</div>
+          <div><span class="eyebrow">THE JAYS EXPERIENCE</span><h2>Good food. Better moments.</h2><p>Browse the latest published dishes and place your order in a few taps.</p></div>
+        </section>
+
+        <section class="contact-strip">
+          <div><span class="eyebrow">NEED A HAND?</span><h2>We're happy to help.</h2><p>Talk to the Jays Biryani team about your order.</p></div>
+          <a href="tel:+9779764304710" class="secondary-button">Call restaurant</a>
+        </section>
+      </section>
+
+      <section class="view" id="view-menu" aria-labelledby="menu-title">
+        <div class="page-heading"><span class="eyebrow">FRESH FROM JAYS</span><h1 id="menu-title">Explore the menu</h1><p>Find something delicious for today.</p></div>
+        <label class="search-box"><span>⌕</span><input id="menu-search" type="search" placeholder="Search biryani, sides, drinks…" autocomplete="off"><kbd>/</kbd></label>
+        <div class="category-row" id="category-list" aria-label="Menu categories"></div>
+        <div class="menu-grid" id="menu-grid"><div class="loading-card">Loading the latest menu…</div></div>
+      </section>
+
+      <section class="view" id="view-cart" aria-labelledby="cart-title">
+        <div class="page-heading"><span class="eyebrow">ALMOST THERE</span><h1 id="cart-title">Your basket</h1><p>Review your selection before checkout.</p></div>
+        <div id="cart-content"></div>
+      </section>
+
+      <section class="view" id="view-orders" aria-labelledby="orders-title">
+        <div class="page-heading"><span class="eyebrow">YOUR RECENT ACTIVITY</span><h1 id="orders-title">Your orders</h1><p>Order receipts saved on this device.</p></div>
+        <div id="orders-content"></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-button active" data-view="home"><span>⌂</span><small>Home</small></button>
+      <button class="nav-button" data-view="menu"><span>▦</span><small>Menu</small></button>
+      <button class="nav-button cart-nav" data-view="cart"><span>♧<i id="cart-count">0</i></span><small>Basket</small></button>
+      <button class="nav-button" data-view="orders"><span>▤</span><small>Orders</small></button>
+    </nav>
+  </div>
+
+  <div class="modal-backdrop" id="checkout-modal" hidden>
+    <section class="checkout-sheet" role="dialog" aria-modal="true" aria-labelledby="checkout-heading">
+      <div class="sheet-handle"></div>
+      <button class="close-button" id="close-checkout" aria-label="Close checkout">×</button>
+      <span class="eyebrow">SECURE ORDER REQUEST</span>
+      <h2 id="checkout-heading">Where should we send it?</h2>
+      <p class="sheet-intro">Share your details so our team can confirm your order.</p>
+      <form id="checkout-form">
+        <label>Full name<input name="customer_name" required minlength="2" maxlength="120" autocomplete="name" placeholder="Your name"></label>
+        <label>Phone number<input name="phone" required inputmode="tel" minlength="7" maxlength="20" autocomplete="tel" placeholder="+977 98…"></label>
+        <label>Email <span class="optional">(optional)</span><input name="email" type="email" maxlength="160" autocomplete="email" placeholder="you@example.com"></label>
+        <div class="fulfilment-switch"><label><input type="radio" name="order_type" value="delivery" checked><span>Delivery</span></label><label><input type="radio" name="order_type" value="takeaway"><span>Pickup</span></label></div>
+        <label id="address-field">Delivery address<textarea name="delivery_address" id="delivery-address" rows="3" minlength="5" maxlength="300" placeholder="Area, building and nearby landmark" required></textarea></label>
+        <div class="checkout-summary" id="checkout-summary"></div>
+        <p class="form-message" id="form-message" aria-live="polite"></p>
+        <button class="primary-button full-button" type="submit" id="place-order">Place order request <span>→</span></button>
+        <p class="payment-note">No online payment is collected in the app yet. The restaurant will contact you to confirm availability, delivery charges and payment.</p>
+      </form>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
