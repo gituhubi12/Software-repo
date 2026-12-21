@@ -262,7 +262,7 @@ function renderOverview(){
   const sales = todays.filter(o=>o.status!=="Cancelled").reduce((s,o)=>s+Number(o.total),0);
   const pending = state.orders.filter(o=>["Placed","Preparing"].includes(o.status)).length;
   const available = state.tables.filter(t=>t.status==="Available").length;
-  const recent = [...state.orders].reverse().slice(0,5);
+  const recent = [...state.orders].slice(0,5);
 
   content.innerHTML = `
     <div class="welcome">
@@ -275,7 +275,7 @@ function renderOverview(){
     </div>
 
     <div class="metrics">
-      ${metric("Today's revenue",money(sales),"Today's completed and active orders","↗")}
+      ${metric("Today's order value",money(sales),"Excludes cancelled orders","↗")}
       ${metric("Orders today",todays.length,"Orders created today","▣")}
       ${metric("Available tables",available,`${state.tables.length} total tables`,"▦")}
       ${metric("Kitchen queue",pending,"Orders awaiting completion","♨")}
@@ -316,7 +316,7 @@ function renderOverview(){
       </div>
       ${recent.length?orderTable(recent):`<div class="empty-inline">No orders yet. Create your first order from POS.</div>`}
     </article>
-    <div class="demo-note"><b>Development mode</b><span>Orders currently save in this browser. Supabase database operations and customer checkout are the next integration stage.</span></div>
+    <div class="demo-note"><b>${restaurantId?"Database connected":"Demo mode"}</b><span>${restaurantId?"Customer website orders are loaded from Supabase. POS orders and inventory are still browser-local.":"Sign in to connect the owner portal. Until then, displayed POS data is stored only in this browser."}</span></div>
   `;
 }
 
@@ -393,7 +393,7 @@ function renderPOS(){
           <div class="grand-total"><span>Total</span><strong>${money(subtotal)}</strong></div>
         </div>
         <button id="place-order" class="btn btn-primary checkout-btn" ${cart.length?"":"disabled"}>Place order · ${money(subtotal)}</button>
-        <small class="cart-footnote">Practice checkout · no payment collected</small>
+        <small class="cart-footnote">Local POS draft · not yet saved to the cloud</small>
       </aside>
     </div>
   `;
@@ -416,7 +416,7 @@ function orderTable(orders){
 }
 
 function renderOrders(){
-  const orders=[...state.orders].reverse();
+  const orders=[...state.orders];
   content.innerHTML=`
     ${header("Orders","Track customer orders and their progress.",`<button class="btn btn-primary" data-go="POS">＋ New order</button>`)}
     <div class="filter-row"><span class="tag">${orders.length} TOTAL ORDERS</span></div>
@@ -549,7 +549,7 @@ function renderSettings(){
         <h3>Database connection</h3>
         <div class="connection-state"><i class="${supabase?"connected":"disconnected"}"></i>
           <div><b>${supabase?"Supabase client initialized":"Demo mode"}</b>
-          <small>${supabase?"Credentials are configured. Actual database operations have not yet been implemented or verified.":"Supabase credentials are not configured."}</small></div>
+          <small>${!supabase?"Supabase credentials are not configured.":restaurantId?"Owner session connected. Online orders and menu publishing use Supabase; POS orders and inventory are not yet cloud-backed.":"Credentials are configured. Sign in to connect this restaurant workspace."}</small></div>
         </div>
         <p class="security-note">Never put a service-role or secret key in frontend code. Database access must be protected with authentication and Row Level Security.</p>
       </article>
