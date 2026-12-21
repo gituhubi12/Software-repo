@@ -59,7 +59,8 @@ $("#account-content").addEventListener("click",async event=>{
 });
 $("#close-account").addEventListener("click",closeAccount);
 $("#account-modal").addEventListener("click",event=>{if(event.target.id==="account-modal")closeAccount();});
-\nfunction persistCart(){localStorage.setItem("jays-app-cart-v1",JSON.stringify(cart));updateCartCount();}
+
+function persistCart(){localStorage.setItem("jays-app-cart-v1",JSON.stringify(cart));updateCartCount();}
 function updateCartCount(){$("#cart-count").textContent=cart.reduce((sum,item)=>sum+item.quantity,0);}
 function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2600);}
 function showView(name){currentView=name;document.querySelectorAll(".view").forEach(view=>view.classList.toggle("active",view.id==="view-"+name));document.querySelectorAll(".nav-button").forEach(button=>button.classList.toggle("active",button.dataset.view===name));if(name==="cart")renderCart();if(name==="favorites")renderFavorites();if(name==="orders"){renderOrders();refreshOrderStatuses();}window.scrollTo({top:0,behavior:"smooth"});}
