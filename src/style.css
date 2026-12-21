@@ -1248,3 +1248,29 @@ td b { color: #453236; }
     padding: 25px;
   }
 }
+
+
+/* Inventory management */
+.inventory-workspace {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 14px;
+  margin-top: 15px;
+}
+.inventory-form { display: grid; gap: 5px; margin-top: 12px; }
+.inventory-form .field-label { margin: 5px 0 8px; }
+.inventory-form-row {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 10px;
+}
+.inventory-form .btn { justify-self: start; margin-top: 5px; }
+.inventory-panel { margin-top: 15px; }
+.inventory-panel .panel-heading { margin-bottom: 7px; }
+.inventory-panel .tag { margin-left: 12px; }
+@media(max-width:780px) {
+  .inventory-workspace { grid-template-columns: 1fr; }
+}
+@media(max-width:520px) {
+  .inventory-form-row { grid-template-columns: 1fr; gap: 0; }
+}
