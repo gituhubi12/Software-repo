@@ -67,6 +67,8 @@ function loadState(){
 
 let state = loadState();
 let restaurantId = null;
+let inventoryItems = [];
+let inventoryMovements = [];
 let currentPage = "Overview";
 let cart = [];
 let orderType = "Dine in";
@@ -510,10 +512,118 @@ function renderCustomers(){
   `;
 }
 
-function renderInventory(){
+async function renderInventory(){
+  if(!supabase||!restaurantId){
+    content.innerHTML=`
+      ${header("Inventory","Manage ingredients, stock levels and wastage.")}
+      <div class="empty-state"><span>▤</span><h3>Connect your owner account</h3><p>Sign in to load the restaurant's private inventory records.</p></div>
+    `;
+    return;
+  }
+
+  content.innerHTML=`${header("Inventory","Track ingredient quantities, stock costs and low-stock items.")}<div class="empty-inline">Loading inventory…</div>`;
+  const [itemsResult,movementsResult]=await Promise.all([
+    supabase.from("inventory_items")
+      .select("id,name,unit,current_stock,minimum_stock,unit_cost,supplier_name,is_active,updated_at")
+      .eq("restaurant_id",restaurantId).eq("is_active",true).order("name"),
+    supabase.from("inventory_movements")
+      .select("id,item_id,movement_type,quantity,unit_cost,note,created_at")
+      .eq("restaurant_id",restaurantId).order("created_at",{ascending:false}).limit(8)
+  ]);
+
+  if(itemsResult.error||movementsResult.error){
+    const message=itemsResult.error?.message||movementsResult.error?.message||"Could not load inventory.";
+    content.innerHTML=`${header("Inventory","Track ingredients and stock levels.")}<div class="empty-state"><h3>Inventory could not be loaded</h3><p>${safe(message)}</p></div>`;
+    return;
+  }
+
+  inventoryItems=itemsResult.data||[];
+  inventoryMovements=movementsResult.data||[];
+  const lowStock=inventoryItems.filter(item=>Number(item.current_stock)<=Number(item.minimum_stock));
+  const stockValue=inventoryItems.reduce((sum,item)=>sum+Number(item.current_stock)*Number(item.unit_cost),0);
+  const unitOptions=["kg","g","litre","ml","pcs","packet","bottle"];
+  const itemOptions=inventoryItems.map(item=>`<option value="${item.id}">${safe(item.name)} · ${safe(item.current_stock)} ${safe(item.unit)} available</option>`).join("");
+
   content.innerHTML=`
-    ${header("Inventory","Your ingredient and stock management workspace.")}
-    <div class="empty-state"><span>▤</span><h3>Inventory development stage</h3><p>Next we'll build ingredient stock, supplier records, purchase entries and low-stock alerts.</p><span class="tag">COMING NEXT</span></div>
+    ${header("Inventory","Track ingredient quantities, stock costs and low-stock items.",`<button class="btn btn-light" data-inventory-refresh>↻ Refresh</button>`)}
+    <div class="metrics">
+      ${metric("Active ingredients",inventoryItems.length,"Items being tracked","▤")}
+      ${metric("Low stock",lowStock.length,"At or below minimum level","!")}
+      ${metric("Stock value",money(stockValue),"Estimated at recorded unit cost","NPR")}
+      ${metric("Recent movements",inventoryMovements.length,"Latest stock transactions","↕")}
+    </div>
+    <div class="inventory-workspace">
+      <article class="panel">
+        <div class="panel-heading"><div><h3>Add an ingredient</h3><p>Create a stock item with its opening quantity.</p></div></div>
+        <form id="inventory-add-form" class="inventory-form">
+          <label class="field-label">Ingredient name<input class="field-input" name="name" required maxlength="120" placeholder="e.g. Basmati rice"></label>
+          <div class="inventory-form-row">
+            <label class="field-label">Unit<select class="field-input" name="unit">${unitOptions.map(unit=>`<option value="${unit}">${unit}</option>`).join("")}</select></label>
+            <label class="field-label">Opening stock<input class="field-input" name="opening_stock" type="number" min="0" step="0.001" value="0"></label>
+          </div>
+          <div class="inventory-form-row">
+            <label class="field-label">Minimum stock<input class="field-input" name="minimum_stock" type="number" min="0" step="0.001" value="0"></label>
+            <label class="field-label">Cost per unit (NPR)<input class="field-input" name="unit_cost" type="number" min="0" step="0.01" value="0"></label>
+          </div>
+          <label class="field-label">Supplier name (optional)<input class="field-input" name="supplier_name" maxlength="120" placeholder="Supplier / shop"></label>
+          <button class="btn btn-primary" type="submit">＋ Add ingredient</button>
+        </form>
+      </article>
+      <article class="panel">
+        <div class="panel-heading"><div><h3>Record stock movement</h3><p>Record a purchase, ingredient usage or wastage.</p></div></div>
+        ${inventoryItems.length?`
+          <form id="inventory-movement-form" class="inventory-form">
+            <label class="field-label">Ingredient<select class="field-input" name="item_id" required>${itemOptions}</select></label>
+            <label class="field-label">Movement type<select class="field-input" name="movement_type"><option value="purchase">Purchase / restock</option><option value="usage">Kitchen usage</option><option value="waste">Wastage</option></select></label>
+            <div class="inventory-form-row">
+              <label class="field-label">Quantity<input class="field-input" name="quantity" type="number" min="0.001" step="0.001" required placeholder="0.000"></label>
+              <label class="field-label">Purchase cost / unit<input class="field-input" name="unit_cost" type="number" min="0" step="0.01" value="0"></label>
+            </div>
+            <label class="field-label">Note (optional)<input class="field-input" name="note" maxlength="250" placeholder="Invoice, reason or note"></label>
+            <button class="btn btn-primary" type="submit">Save stock movement</button>
+          </form>
+        `:`<div class="empty-inline">Add your first ingredient to start recording stock movements.</div>`}
+      </article>
+    </div>
+
+    <article class="panel inventory-panel">
+      <div class="panel-heading"><div><h3>Ingredient stock</h3><p>Current quantities and reorder thresholds.</p></div><span class="tag">${inventoryItems.length} ITEMS</span></div>
+      ${inventoryItems.length?`
+        <div class="table-wrap"><table>
+          <thead><tr><th>INGREDIENT</th><th>IN STOCK</th><th>MINIMUM</th><th>COST / UNIT</th><th>SUPPLIER</th><th>STATUS</th></tr></thead>
+          <tbody>${inventoryItems.map(item=>{
+            const low=Number(item.current_stock)<=Number(item.minimum_stock);
+            return `<tr>
+              <td><b>${safe(item.name)}</b></td>
+              <td><b>${safe(item.current_stock)} ${safe(item.unit)}</b></td>
+              <td>${safe(item.minimum_stock)} ${safe(item.unit)}</td>
+              <td>${money(item.unit_cost)}</td>
+              <td>${safe(item.supplier_name||"—")}</td>
+              <td><span class="status-pill ${low?"cancelled":"available"}">${low?"Low stock":"In stock"}</span></td>
+            </tr>`;
+          }).join("")}</tbody>
+        </table></div>
+      `:`<div class="empty-inline">No ingredients added yet. Use the form above to create your stock list.</div>`}
+    </article>
+
+    <article class="panel inventory-panel">
+      <div class="panel-heading"><div><h3>Recent stock movements</h3><p>Purchases, usage and wastage recorded in the system.</p></div></div>
+      ${inventoryMovements.length?`
+        <div class="table-wrap"><table>
+          <thead><tr><th>DATE</th><th>INGREDIENT</th><th>TYPE</th><th>QUANTITY</th><th>NOTE</th></tr></thead>
+          <tbody>${inventoryMovements.map(move=>{
+            const item=inventoryItems.find(x=>x.id===move.item_id);
+            return `<tr>
+              <td>${new Date(move.created_at).toLocaleString("en-NP",{dateStyle:"medium",timeStyle:"short"})}</td>
+              <td><b>${safe(item?.name||"Ingredient")}</b></td>
+              <td>${safe(move.movement_type)}</td>
+              <td>${safe(move.quantity)} ${safe(item?.unit||"")}</td>
+              <td>${safe(move.note||"—")}</td>
+            </tr>`;
+          }).join("")}</tbody>
+        </table></div>
+      `:`<div class="empty-inline">No stock movements recorded yet.</div>`}
+    </article>
   `;
 }
 
@@ -653,6 +763,9 @@ document.addEventListener("click",async e=>{
     return;
   }
 
+  const inventoryRefresh=e.target.closest("[data-inventory-refresh]");
+  if(inventoryRefresh){renderInventory();return;}
+
   const next=e.target.closest("[data-next]");
   if(next){updateOrder(next.dataset.status,next.dataset.next);return;}
 
@@ -709,26 +822,86 @@ document.addEventListener("click",async e=>{
   }
 });
 document.addEventListener("submit", async e => {
-  if (e.target.id !== "auth-form") return;
-
+  if (!["auth-form","inventory-add-form","inventory-movement-form"].includes(e.target.id)) return;
   e.preventDefault();
 
-  if (!supabase) return;
+  if(e.target.id==="auth-form"){
+    if (!supabase) return;
+    const email = document.querySelector("#auth-email").value.trim();
+    const password = document.querySelector("#auth-password").value;
+    const button = e.target.querySelector(".auth-submit");
+    button.disabled = true;
+    button.textContent = "Signing in...";
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) renderLogin(error.message);
+    return;
+  }
 
-  const email = document.querySelector("#auth-email").value.trim();
-  const password = document.querySelector("#auth-password").value;
-  const button = e.target.querySelector(".auth-submit");
+  if(!supabase||!restaurantId){toast("Sign in before managing inventory.");return;}
+  const form=e.target;
+  const button=form.querySelector('button[type="submit"]');
+  button.disabled=true;
 
-  button.disabled = true;
-  button.textContent = "Signing in...";
+  try{
+    const {data:{user},error:userError}=await supabase.auth.getUser();
+    if(userError||!user)throw userError||new Error("Your owner session has expired. Sign in again.");
 
-  const { error } = await supabase.auth.signInWithPassword({
-    email,
-    password
-  });
+    if(form.id==="inventory-add-form"){
+      const name=form.elements.name.value.trim();
+      const unit=form.elements.unit.value;
+      const opening=Number(form.elements.opening_stock.value||0);
+      const minimum=Number(form.elements.minimum_stock.value||0);
+      const unitCost=Number(form.elements.unit_cost.value||0);
+      const supplier=form.elements.supplier_name.value.trim();
+      if(!name||opening<0||minimum<0||unitCost<0)throw new Error("Check the ingredient details and quantities.");
+      const {data:item,error}=await supabase.from("inventory_items").insert({
+        restaurant_id:restaurantId,name,unit,current_stock:0,minimum_stock:minimum,
+        unit_cost:unitCost,supplier_name:supplier||null
+      }).select("id").single();
+      if(error)throw error;
+      if(opening>0){
+        const {error:movementError}=await supabase.from("inventory_movements").insert({
+          restaurant_id:restaurantId,item_id:item.id,movement_type:"purchase",
+          quantity:opening,unit_cost:unitCost,note:"Opening stock",created_by:user.id
+        });
+        if(movementError){
+          toast("Ingredient added, but opening stock was not recorded. Add it using Record stock movement.");
+          await renderInventory();
+          return;
+        }
+      }
+      toast("Ingredient added to inventory.");
+      await renderInventory();
+      return;
+    }
 
-  if (error) {
-    renderLogin(error.message);
+    const itemId=form.elements.item_id.value;
+    const movementType=form.elements.movement_type.value;
+    const quantity=Number(form.elements.quantity.value);
+    const unitCost=Number(form.elements.unit_cost.value||0);
+    const note=form.elements.note.value.trim();
+    if(!itemId||!Number.isFinite(quantity)||quantity<=0||unitCost<0)throw new Error("Enter a valid ingredient and quantity.");
+    const {error}=await supabase.from("inventory_movements").insert({
+      restaurant_id:restaurantId,item_id:itemId,movement_type:movementType,
+      quantity,unit_cost:movementType==="purchase"?unitCost:0,
+      note:note||null,created_by:user.id
+    });
+    if(error)throw error;
+    if(movementType==="purchase"&&unitCost>0){
+      const {error:costError}=await supabase.from("inventory_items")
+        .update({unit_cost:unitCost,updated_at:new Date().toISOString()})
+        .eq("id",itemId).eq("restaurant_id",restaurantId);
+      if(costError){
+        toast("Stock movement saved, but the unit cost could not be updated.");
+        await renderInventory();
+        return;
+      }
+    }
+    toast(movementType==="purchase"?"Stock restocked.":movementType==="usage"?"Kitchen usage recorded.":"Wastage recorded.");
+    await renderInventory();
+  }catch(error){
+    toast(error.message||"Could not save inventory changes.");
+    button.disabled=false;
   }
 });
 document.addEventListener("change",e=>{
